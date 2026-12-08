@@ -1,22 +1,57 @@
 <!DOCTYPE html>
+<!-- Tells the browser this is a modern HTML5 document -->
+
+<!-- The root element. lang="en" tells browsers and screen readers the page is in English -->
 <html lang="en">
+
+<!-- ======================================================================
+     <head>: information ABOUT the page. Nothing in here appears on screen.
+     ====================================================================== -->
 <head>
+  <!-- Text encoding: UTF-8 supports every character (accents, emoji, arrows like ↓) -->
   <meta charset="UTF-8">
+
+  <!-- Makes phones show the page at its real width instead of a zoomed-out desktop version -->
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Text shown on the browser tab and as the headline in Google results -->
   <title>Candid Booth Company | Photo Booth Rentals</title>
+
+  <!-- The summary Google shows under the title in search results -->
   <meta name="description" content="Candid Booth Company: photo booth rentals for weddings, parties and events.">
+
+  <!-- "preconnect" opens a connection to Google Fonts early, so the fonts load faster -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <!-- Loads the three fonts from Google Fonts:
+         Fraunces   (headings) in weights 400, 600 and 800
+         DM Sans    (body text) in weights 400, 500 and 700
+         Yellowtail (the neon script sign)
+       display=swap shows a fallback font immediately, then swaps in the real font once it has loaded -->
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&family=Yellowtail&display=swap" rel="stylesheet">
+
+  <!-- Our own stylesheet: all the colours, layout and animation -->
   <link rel="stylesheet" href="css/styles.css">
 </head>
+
+<!-- ======================================================================
+     <body>: everything visible on the page
+     ====================================================================== -->
 <body>
 
+  <!-- NAVIGATION BAR
+       Fixed to the top of the screen. Hidden during the booth animation;
+       js/booth.js shows it (adds class "visible") once you're inside the booth.
+       id="siteNav" lets the JavaScript find it. -->
   <header class="site-nav" id="siteNav">
+    <!-- Logo text. href="#top" jumps back to the element with id="top" (the hero) -->
     <a href="#top" class="brand">Candid Booth Co.</a>
     <nav>
+      <!-- Each href="#something" scrolls to the element with that id further down the page -->
       <a href="#services">Services</a>
       <a href="#how">How it works</a>
+      <!-- class="nav-cta" gives this one the gold pill outline (and keeps it visible on phones) -->
       <a href="#book" class="nav-cta">Book now</a>
     </nav>
   </header>
@@ -25,101 +60,143 @@
        Scroll timeline (driven by js/booth.js):
        1. curtain slides open on its rail
        2. camera pushes in through the doorway
-       3. you're inside the booth: camera, flash, photostrip prints -->
+       3. you're inside the booth: camera, flash, photostrip prints
+
+       aria-label gives screen readers a name for this section.
+       aria-hidden="true" (used below on purely decorative parts) tells
+       screen readers to skip them, since they're just pictures made of code. -->
   <section class="booth-hero" id="top" aria-label="Welcome">
+
+    <!-- The "stage": sticks to the screen while you scroll through the tall hero section.
+         Everything in the animation lives inside it. -->
     <div class="stage" id="stage">
 
-      <!-- The room and the booth cabinet (zooms as a whole) -->
+      <!-- LAYER 1: THE WORLD. The room and the booth cabinet (zooms as a whole) -->
       <div class="world" id="world" aria-hidden="true">
+        <!-- Wood-panelled back wall of the room (with a chair rail drawn by CSS) -->
         <div class="room-wall"></div>
+        <!-- Red carpet along the bottom -->
         <div class="room-floor"></div>
 
+        <!-- The booth cabinet itself -->
         <div class="booth">
+          <!-- The lit "PHOTOS" sign on top -->
           <div class="booth-sign"><span>Photos</span></div>
+
+          <!-- The cabinet body: split into a left side panel and the right-hand doorway -->
           <div class="booth-body">
+
+            <!-- LEFT SIDE PANEL -->
             <div class="booth-side">
+              <!-- Top: red glass panel with the neon sign -->
               <div class="side-glass">
                 <div class="neon">
-                  <span class="neon-script">Candid</span>
-                  <span class="neon-small">Booth Co.</span>
+                  <span class="neon-script">Candid</span>     <!-- big pink neon script -->
+                  <span class="neon-small">Booth Co.</span>   <!-- small amber neon text under it -->
                 </div>
               </div>
+              <!-- Bottom: wood panel with the hardware -->
               <div class="side-wood">
-                <div class="print-slot"><span>Photos here</span></div>
-                <div class="coin-plate"><i></i><i></i></div>
-                <p class="poses-plate">4 poses</p>
+                <div class="print-slot"><span>Photos here</span></div>  <!-- chrome print-delivery slot -->
+                <div class="coin-plate"><i></i><i></i></div>             <!-- chrome plate; each empty <i> is drawn as a coin slot -->
+                <p class="poses-plate">4 poses</p>                        <!-- cream "4 POSES" label -->
               </div>
             </div>
+
+            <!-- RIGHT SIDE: the entry -->
             <div class="booth-entry">
-              <div class="entry-header"></div>
+              <div class="entry-header"></div>               <!-- cream bar above the opening -->
+              <!-- The doorway. The JavaScript measures this box (via its id) to know
+                   where to show the inside of the booth and where to hang the curtain. -->
               <div class="doorway" id="doorway"></div>
-              <div class="entry-sill"></div>
+              <div class="entry-sill"></div>                 <!-- cream strip at the bottom -->
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Inside the booth: clipped to the doorway until we're in -->
+      <!-- LAYER 2: INSIDE THE BOOTH. Clipped to the doorway until we're in.
+           This is a full-screen scene, but the JavaScript trims it down to the
+           doorway's rectangle, so at first you only see it "through" the doorway. -->
       <div class="interior" id="interior">
+        <!-- .scene is what the JavaScript moves and scales as you zoom in -->
         <div class="scene" id="scene">
-          <div class="wall wall-back"></div>
-          <div class="wall wall-left"></div>
-          <div class="wall wall-right"></div>
-          <div class="wall wall-ceiling"></div>
-          <div class="wall wall-floor"><div class="checker"></div></div>
 
+          <!-- The walls of the booth. Each is full-screen; CSS cuts each into a
+               trapezoid so together they look like the inside of a box. -->
+          <div class="wall wall-back"></div>       <!-- the red wall you face -->
+          <div class="wall wall-left"></div>       <!-- wood side wall, left -->
+          <div class="wall wall-right"></div>      <!-- wood side wall, right -->
+          <div class="wall wall-ceiling"></div>    <!-- ceiling with a light -->
+          <div class="wall wall-floor"><div class="checker"></div></div>  <!-- floor; .checker is the tilted checkerboard -->
+
+          <!-- The camera unit on the back wall (decorative, so hidden from screen readers) -->
           <div class="cam-unit" aria-hidden="true">
-            <div class="flash-bar"></div>
-            <div class="cam-window">
-              <div class="lens"></div>
-              <span class="ready-light"></span>
+            <div class="flash-bar"></div>            <!-- white flash strip; glows brighter as you zoom in -->
+            <div class="cam-window">                 <!-- dark glass window -->
+              <div class="lens"></div>               <!-- the round camera lens -->
+              <span class="ready-light"></span>      <!-- blinking red "ready" light -->
             </div>
+            <!-- &middot; is the HTML code for the · dot character -->
             <p class="cam-label">Look here &middot; Smile</p>
           </div>
 
+          <!-- The main headline and buttons, shown on the back wall under the camera.
+               This IS read by screen readers: it's the page's real heading. -->
           <div class="scene-copy">
             <p class="eyebrow">Photo booth rentals</p>
+            <!-- <h1> is the single most important heading on the page (matters for SEO).
+                 <br> is a line break; <em> marks the italic gold second line. -->
             <h1>Say cheese.<br><em>We'll catch the rest.</em></h1>
             <p class="lede">Candid moments, instant prints, and a booth your guests won't walk past.</p>
             <div class="cta-row">
-              <a href="#book" class="btn btn-primary">Check your date</a>
-              <a href="#services" class="btn btn-ghost">See packages</a>
+              <a href="#book" class="btn btn-primary">Check your date</a>     <!-- gold filled button → booking section -->
+              <a href="#services" class="btn btn-ghost">See packages</a>      <!-- outline button → services section -->
             </div>
           </div>
 
-          <!-- Placeholder frames: swap for real sample photos from the client -->
+          <!-- The photostrip that prints out of a slot at the end of the animation.
+               Placeholder frames: swap for real sample photos from the client -->
           <div class="strip-slot" aria-hidden="true">
             <div class="photostrip">
-              <div class="frame f1"></div>
-              <div class="frame f2"></div>
-              <div class="frame f3"></div>
-              <div class="frame f4"></div>
-              <p>Candid Booth Co.</p>
+              <div class="frame f1"></div>   <!-- photo 1 -->
+              <div class="frame f2"></div>   <!-- photo 2 -->
+              <div class="frame f3"></div>   <!-- photo 3 -->
+              <div class="frame f4"></div>   <!-- photo 4 -->
+              <p>Candid Booth Co.</p>        <!-- printed brand name at the bottom of the strip -->
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Curtain + rail, kept in step with the doorway -->
+      <!-- LAYER 3: Curtain + rail, kept in step with the doorway.
+           These sit in their own layer ABOVE the interior so the curtain covers it.
+           The JavaScript positions #doorDress exactly over the doorway. -->
       <div class="overlay" id="overlay" aria-hidden="true">
         <div class="door-dress" id="doorDress">
-          <div class="rail"></div>
-          <div class="satin"></div>
+          <div class="rail"></div>     <!-- chrome curtain rail -->
+          <div class="satin"></div>    <!-- the red satin curtain (rings drawn by CSS) -->
         </div>
       </div>
 
+      <!-- Full-screen white layer; the JavaScript makes it flash once you're inside -->
       <div class="flash" id="flash" aria-hidden="true"></div>
+
+      <!-- "Scroll to step inside" hint at the bottom; fades out as the curtain opens -->
       <p class="scroll-prompt" aria-hidden="true">Scroll to step inside <span class="arrow">↓</span></p>
     </div>
   </section>
 
-  <!-- ============ PAGE CONTENT (placeholder copy, to be replaced with client content) ============ -->
+  <!-- ============ PAGE CONTENT (placeholder copy, to be replaced with client content) ============
+       <main> marks the main content of the page (helps screen readers jump straight to it) -->
   <main>
+
+    <!-- SERVICES. id="services" is the target of the "Services" and "See packages" links -->
     <section class="section" id="services">
-      <p class="eyebrow">What we do</p>
-      <h2>A booth for every kind of party</h2>
-      <div class="cards">
-        <article class="card">
+      <p class="eyebrow">What we do</p>                    <!-- small red all-caps label -->
+      <h2>A booth for every kind of party</h2>              <!-- section heading -->
+      <div class="cards">                                   <!-- grid of cards: 3 across on desktop, stacked on phones -->
+        <article class="card">                              <!-- <article> = a self-contained item -->
           <h3>Classic Booth</h3>
           <p>Enclosed booth with the curtain, props and instant prints. [Client copy here]</p>
         </article>
@@ -134,9 +211,12 @@
       </div>
     </section>
 
+    <!-- HOW IT WORKS. class "alt" gives it a full-width tinted background band -->
     <section class="section alt" id="how">
       <p class="eyebrow">How it works</p>
       <h2>Three steps to a full guestbook</h2>
+      <!-- <ol> is an ordered (numbered) list. CSS hides the default numbers;
+           each <span> is drawn as a red number circle instead -->
       <ol class="steps">
         <li><span>1</span><h3>Pick your date</h3><p>Tell us about your event and we'll confirm availability.</p></li>
         <li><span>2</span><h3>Make it yours</h3><p>Choose a backdrop, props and a custom print layout.</p></li>
@@ -144,17 +224,23 @@
       </ol>
     </section>
 
+    <!-- BOOKING. Target of "Book now" and "Check your date" -->
     <section class="section book" id="book">
       <h2>Ready when you are</h2>
       <p>Dates fill up fast. Reach out and we'll get back to you within a day.</p>
+      <!-- mailto: opens the visitor's email app. Replace hello@example.com with the client's real address -->
       <a href="mailto:hello@example.com" class="btn btn-primary">Get a quote</a>
     </section>
   </main>
 
+  <!-- FOOTER. The empty <span id="year"> is filled in with the current year by the JavaScript,
+       so the copyright date never goes stale -->
   <footer class="site-footer">
     <p>© <span id="year"></span> Candid Booth Company</p>
   </footer>
 
+  <!-- The script that runs the scroll animation. It's at the end of <body> so all the
+       elements above already exist when it runs and looks them up -->
   <script src="js/booth.js"></script>
 </body>
 </html>

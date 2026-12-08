@@ -1,756 +1,857 @@
 /* =========================================================
-   Candid Booth Company: base styles
+   Candid Booth Company: stylesheet
+   ---------------------------------------------------------
+   Sections, in order:
+     1. Design tokens (colours, fonts) and base element styles
+     2. Navigation bar
+     3. Photo booth hero (room, booth cabinet, curtain, interior)
+     4. Buttons and small shared bits
+     5. Content sections below the hero
+     6. Footer
+
+   Unit cheat-sheet used throughout:
+     px   = fixed pixels
+     rem  = multiples of the root font size (16px by default)
+     em   = multiples of the current element's font size
+     %    = percent of the parent element (meaning varies by property)
+     vw   = 1% of the browser window's width
+     vh   = 1% of the browser window's height
+     svh  = 1% of the "small" viewport height (on phones, the height
+            when the browser's address bar is showing; avoids jumps)
+     cqw  = 1% of the width of the nearest "container" element
+     cqh  = 1% of the height of the nearest "container" element
+            (the .booth is the container, so cqw/cqh scale with the booth)
+   ========================================================= */
+
+
+/* =========================================================
+   1. DESIGN TOKENS
+   :root is the <html> element. Custom properties (the "--name"
+   values) declared here can be used anywhere with var(--name),
+   so changing a colour here changes it across the whole site.
    ========================================================= */
 :root {
-  --velvet-deep: #3d050c;
-  --velvet-dark: #5c0a14;
-  --velvet: #8f1424;
-  --velvet-light: #c0283b;
-  --velvet-sheen: #e04a5c;
-  --gold: #d4a64a;
-  --gold-light: #f1d491;
-  --ink: #1a1214;
-  --cream: #fbf5ec;
-  --muted: #6d5f61;
+  /* Velvet reds: used by the lower page sections (cards, step numbers, booking band).
+     --velvet-deep, --velvet-light and --velvet-sheen are not used right now;
+     they're kept in the palette in case they're needed later. */
+  --velvet-deep: #3d050c;        /* darkest red */
+  --velvet-dark: #5c0a14;        /* dark red: background of the "Book" section */
+  --velvet: #8f1424;             /* main brand red: eyebrow text, card borders, step circles */
+  --velvet-light: #c0283b;       /* lighter red */
+  --velvet-sheen: #e04a5c;       /* pinkish highlight red */
 
-  --font-display: "Fraunces", Georgia, serif;
-  --font-body: "DM Sans", system-ui, sans-serif;
-  --font-neon: "Yellowtail", cursive;
+  /* Golds: buttons, accent text */
+  --gold: #d4a64a;               /* main gold */
+  --gold-light: #f1d491;         /* pale gold for text on dark backgrounds */
 
-  --frame: #efe5cc;
-  --frame-shade: #c7b894;
-  --satin-dark: #5e0610;
-  --satin: #b01424;
-  --satin-light: #e2283a;
-  --satin-sheen: #ff7580;
-  --wood: #9a5628;
-  --wood-dark: #6e3716;
+  /* Neutrals */
+  --ink: #1a1214;                /* near-black used for body text and the footer */
+  --cream: #fbf5ec;              /* off-white page background and light text */
+  --muted: #6d5f61;              /* grey-brown for secondary paragraph text */
+
+  /* Fonts. Each list is "first choice, fallback, generic fallback".
+     The first choices are loaded from Google Fonts in index.html. */
+  --font-display: "Fraunces", Georgia, serif;       /* headings */
+  --font-body: "DM Sans", system-ui, sans-serif;    /* everything else */
+  --font-neon: "Yellowtail", cursive;               /* the neon script sign */
+
+  /* Booth cabinet colours */
+  --frame: #efe5cc;              /* cream metal frame of the booth */
+  --frame-shade: #c7b894;        /* darker cream for frame edges/shadows */
+
+  /* Satin curtain colours, darkest to brightest */
+  --satin-dark: #5e0610;         /* deep crease of each fold */
+  --satin: #b01424;              /* main curtain red */
+  --satin-light: #e2283a;        /* lit side of each fold */
+  --satin-sheen: #ff7580;        /* shiny highlight down the middle of each fold */
+
+  /* Wood panelling */
+  --wood: #9a5628;               /* main wood tone */
+  --wood-dark: #6e3716;          /* wood grain lines */
+
+  /* Chrome: a vertical gradient that fakes polished metal
+     (light top, dark band in the middle, light bottom). Used for the
+     curtain rail, print slot and coin plate. */
   --chrome: linear-gradient(180deg, #fafafa, #b9b9b9 45%, #7c7c7c 55%, #d9d9d9);
-
 }
 
+/* Make width/height include padding and border on every element
+   (and on ::before/::after pseudo-elements). This makes sizing predictable:
+   a 100px-wide box with 10px padding stays 100px wide. */
 *, *::before, *::after { box-sizing: border-box; }
 
+/* When a link jumps to a section on the same page (e.g. href="#book"),
+   glide there instead of snapping. */
 html { scroll-behavior: smooth; }
 
 body {
-  margin: 0;
-  font-family: var(--font-body);
-  color: var(--ink);
-  background: var(--cream);
-  -webkit-font-smoothing: antialiased;
+  margin: 0;                              /* remove the browser's default 8px gap around the page */
+  font-family: var(--font-body);          /* default font for all text */
+  color: var(--ink);                      /* default text colour */
+  background: var(--cream);               /* page background colour */
+  -webkit-font-smoothing: antialiased;    /* thinner, smoother text rendering on Macs */
 }
 
+/* All headings: use the display font, tight line spacing, no default margins */
 h1, h2, h3 { font-family: var(--font-display); line-height: 1.05; margin: 0; }
 
+/* Links take the colour of the text around them instead of default blue/purple */
 a { color: inherit; }
 
-/* ---------- Nav ---------- */
-.site-nav {
-  position: fixed;
-  inset: 0 0 auto 0;
-  z-index: 50;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 1rem clamp(1rem, 4vw, 3rem);
-  color: var(--cream);
-  opacity: 0;
-  transform: translateY(-100%);
-  transition: opacity .4s ease, transform .4s ease, background .3s ease;
-  pointer-events: none;
-}
-.site-nav.visible {
-  opacity: 1;
-  transform: none;
-  pointer-events: auto;
-}
-.site-nav.solid {
-  background: rgba(26, 18, 20, .92);
-  backdrop-filter: blur(8px);
-}
-.brand {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.25rem;
-  text-decoration: none;
-}
-.site-nav nav { display: flex; gap: 1.5rem; align-items: center; }
-.site-nav nav a { text-decoration: none; font-weight: 500; font-size: .95rem; }
-.nav-cta {
-  border: 1.5px solid var(--gold);
-  color: var(--gold-light) !important;
-  padding: .45rem 1rem;
-  border-radius: 999px;
-}
-@media (max-width: 640px) {
-  .site-nav nav a:not(.nav-cta) { display: none; }
-}
 
 /* =========================================================
-   PHOTO BOOTH HERO
-   .booth-hero is tall; .stage sticks to the viewport while
-   js/booth.js turns scroll into:
-     --open  0..1  curtain sliding along its rail
-     --zoom  0..1  camera pushing in through the doorway
-     --strip 0..1  photostrip printing out
+   2. NAVIGATION BAR
+   Hidden while you're going through the booth animation;
+   booth.js adds .visible when the animation is done and
+   .solid once you scroll past the hero.
+   ========================================================= */
+.site-nav {
+  position: fixed;                         /* stays pinned to the window while scrolling */
+  inset: 0 0 auto 0;                       /* shorthand for top:0 right:0 bottom:auto left:0 → full-width bar across the top */
+  z-index: 50;                             /* stacks above everything else on the page */
+  display: flex;                           /* lay children (logo + links) out in a row */
+  justify-content: space-between;          /* push the logo to the left edge and the links to the right edge */
+  align-items: center;                     /* centre them vertically */
+  padding: 1rem clamp(1rem, 4vw, 3rem);    /* 1rem top/bottom; left/right is 4% of window width, but never under 1rem or over 3rem */
+  color: var(--cream);                     /* light text, since it sits on dark backgrounds */
+  opacity: 0;                              /* invisible by default */
+  transform: translateY(-100%);            /* and moved up by its own height (off the top of the screen) */
+  transition: opacity .4s ease, transform .4s ease, background .3s ease; /* animate changes to these over 0.3–0.4s */
+  pointer-events: none;                    /* can't be clicked while hidden */
+}
+.site-nav.visible {                        /* state added by booth.js */
+  opacity: 1;                              /* fully visible */
+  transform: none;                         /* slide back down into place */
+  pointer-events: auto;                    /* clickable again */
+}
+.site-nav.solid {                          /* state added by booth.js once the hero has scrolled away */
+  background: rgba(26, 18, 20, .92);       /* near-black at 92% opacity so the page text below stays readable */
+  backdrop-filter: blur(8px);              /* blurs whatever is behind the bar (frosted-glass look) */
+}
+.brand {                                   /* the "Candid Booth Co." logo text on the left */
+  font-family: var(--font-display);        /* heading font */
+  font-weight: 800;                        /* extra bold */
+  font-size: 1.25rem;                      /* 20px at default settings */
+  text-decoration: none;                   /* no underline */
+}
+.site-nav nav { display: flex; gap: 1.5rem; align-items: center; }               /* the links: in a row, 1.5rem apart, vertically centred */
+.site-nav nav a { text-decoration: none; font-weight: 500; font-size: .95rem; }  /* links: no underline, medium weight, slightly smaller text */
+.nav-cta {                                 /* the "Book now" pill button in the nav */
+  border: 1.5px solid var(--gold);         /* thin gold outline */
+  color: var(--gold-light) !important;     /* gold text; !important beats the generic link colour above */
+  padding: .45rem 1rem;                    /* space inside the pill */
+  border-radius: 999px;                    /* a huge radius makes fully rounded "pill" ends */
+}
+@media (max-width: 640px) {                /* on screens 640px wide or less (phones)... */
+  .site-nav nav a:not(.nav-cta) { display: none; }  /* ...hide every nav link except "Book now" */
+}
+
+
+/* =========================================================
+   3. PHOTO BOOTH HERO
+   ---------------------------------------------------------
+   How it works:
+   - .booth-hero is much taller than the screen, which gives
+     you something to scroll through.
+   - .stage inside it "sticks" to the screen while you scroll
+     through that height, so the scene stays put.
+   - js/booth.js measures how far you've scrolled through the
+     hero and writes three numbers (each 0 to 1) onto it:
+       --open   curtain sliding along its rail
+       --zoom   camera pushing in through the doorway
+       --strip  photostrip printing out
+     The CSS below uses those numbers in calc() to move things.
+
+   Layers inside .stage, back to front (z-index):
+     1 .world     the room + the booth cabinet
+     2 .interior  inside of the booth, cut to the doorway's shape
+     3 .overlay   the curtain and its rail
+     8 .flash     white camera flash
+     9 .scroll-prompt  "Scroll to step inside" text
    ========================================================= */
 .booth-hero {
-  position: relative;
-  height: 240vh;               /* scroll distance for the whole sequence (bigger = slower) */
-  background: #2a0707;
-  --open: 0;
+  position: relative;          /* lets children be positioned relative to this section */
+  height: 240vh;               /* scroll distance for the whole sequence (bigger = slower). 240vh = 2.4 screen heights; the animation plays over the extra 1.4 */
+  background: #2a0707;         /* dark red shown if anything ever fails to cover the area */
+  --open: 0;                   /* starting values for the animation variables; booth.js overwrites them */
   --zoom: 0;
   --strip: 0;
 }
 
 .stage {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  overflow: hidden;
-  isolation: isolate;
+  position: sticky;            /* scrolls normally until it hits top:0, then sticks there until .booth-hero ends */
+  top: 0;                      /* the point at which it sticks: the very top of the window */
+  height: 100vh;               /* exactly one screen tall (fallback for older browsers)... */
+  height: 100svh;              /* ...overridden by svh where supported, so phones don't jump when the address bar hides */
+  overflow: hidden;            /* anything that zooms beyond the screen edges is cut off, not scrollable */
+  isolation: isolate;          /* keeps z-index stacking of its children self-contained */
 }
 
+/* .world (room + booth) and .overlay (curtain) both get the same zoom.
+   booth.js sets --world-t (e.g. "translate(…) scale(…)") plus --ox/--oy
+   (the doorway's centre point), so both layers zoom toward the doorway together. */
 .world,
 .overlay {
-  position: absolute;
-  inset: 0;
-  transform-origin: var(--ox, 50%) var(--oy, 50%);
-  transform: var(--world-t, none);
+  position: absolute;                                   /* stacked on top of each other inside .stage */
+  inset: 0;                                             /* stretch to fill .stage completely */
+  transform-origin: var(--ox, 50%) var(--oy, 50%);      /* the point scaling happens around; falls back to the centre if JS hasn't run */
+  transform: var(--world-t, none);                      /* the zoom itself; "none" until JS sets it */
 }
-.world { z-index: 1; }
-.overlay { z-index: 3; pointer-events: none; }
+.world { z-index: 1; }                                  /* bottom layer */
+.overlay { z-index: 3; pointer-events: none; }          /* top layer (above the interior); clicks pass straight through it */
 
 /* ---------- The room ---------- */
 .room-wall {
-  position: absolute;
-  inset: 0 0 12% 0;
-  background:
+  position: absolute;          /* placed within .world */
+  inset: 0 0 12% 0;            /* fill everything except the bottom 12% (that's the floor) */
+  background:                  /* several backgrounds layered: the first listed is on top */
+    /* 1. a soft warm glow behind the booth (oval, 60% wide x 70% tall, centred slightly above middle) */
     radial-gradient(ellipse 60% 70% at 50% 45%, rgba(255, 190, 150, .18), transparent 70%),
+    /* 2. darkens the top of the wall and slightly darkens the bottom (fake lighting) */
     linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,0) 35%, rgba(0,0,0,.25)),
-    /* wood-panel wall, like the reference */
+    /* 3. the wood-panel wall: vertical stripes of different reds/browns that repeat every 170px.
+          Each "colour start end" pair is a hard-edged stripe. */
     repeating-linear-gradient(90deg,
-      #4a1208 0 3px,
-      #7a2a12 3px 40px,
-      #6a220e 40px 46px,
-      #84301a 46px 110px,
-      #5a1a0b 110px 116px,
-      #7e2c14 116px 170px);
+      #4a1208 0 3px,           /* thin dark groove between planks */
+      #7a2a12 3px 40px,        /* plank */
+      #6a220e 40px 46px,       /* darker seam */
+      #84301a 46px 110px,      /* wider, lighter plank */
+      #5a1a0b 110px 116px,     /* seam */
+      #7e2c14 116px 170px);    /* plank; then the pattern repeats */
 }
-.room-wall::after {          /* chair rail */
-  content: "";
-  position: absolute;
-  left: 0; right: 0; bottom: 30%;
-  height: 10px;
-  background: linear-gradient(180deg, #a8582a, #5a2209);
-  box-shadow: 0 4px 10px rgba(0,0,0,.4);
+.room-wall::after {            /* ::after creates an extra decorative box with no HTML needed: here, a chair rail (horizontal wooden trim) */
+  content: "";                 /* required for ::after to appear at all; empty because it's purely visual */
+  position: absolute;          /* positioned within .room-wall */
+  left: 0; right: 0; bottom: 30%;   /* full width, 30% up from the bottom of the wall */
+  height: 10px;                /* the trim's thickness */
+  background: linear-gradient(180deg, #a8582a, #5a2209);  /* light-to-dark brown so it looks rounded */
+  box-shadow: 0 4px 10px rgba(0,0,0,.4);                  /* a soft shadow underneath */
 }
 .room-floor {
-  position: absolute;
-  inset: auto 0 0 0;
-  height: 12%;
+  position: absolute;          /* placed within .world */
+  inset: auto 0 0 0;           /* stuck to the bottom, full width */
+  height: 12%;                 /* bottom 12% of the screen */
   background:
-    linear-gradient(180deg, rgba(0,0,0,.5), rgba(0,0,0,0) 40%),
-    radial-gradient(ellipse at 50% 0%, #c8241c, #8e140f 70%);
+    linear-gradient(180deg, rgba(0,0,0,.5), rgba(0,0,0,0) 40%),        /* shadow where the floor meets the wall */
+    radial-gradient(ellipse at 50% 0%, #c8241c, #8e140f 70%);          /* red carpet, brighter in the middle (lit by the booth) */
 }
 
 /* ---------- The booth cabinet ---------- */
 .booth {
-  position: absolute;
-  left: 50%;
-  bottom: 6%;
-  height: min(82svh, calc(92vw / .78));
-  aspect-ratio: .78;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  container-type: size;
-  filter: drop-shadow(0 30px 40px rgba(0,0,0,.6));
+  position: absolute;                         /* placed within .world */
+  left: 50%;                                  /* left edge at the horizontal centre... */
+  bottom: 6%;                                 /* ...standing on the carpet, 6% up from the bottom */
+  height: min(82svh, calc(92vw / .78));       /* 82% of screen height, unless that would make it wider than 92% of the screen width */
+  aspect-ratio: .78;                          /* width is always 0.78 × height (a bit taller than wide) */
+  transform: translateX(-50%);                /* shift left by half its own width, so it's truly centred */
+  display: flex;                              /* children stack... */
+  flex-direction: column;                     /* ...top to bottom: the sign, then the body */
+  container-type: size;                       /* makes the booth a "container": cqw/cqh units inside it are % of the booth's size, so all its details scale with it */
+  filter: drop-shadow(0 30px 40px rgba(0,0,0,.6));  /* shadow under the whole booth shape, cast onto the floor */
 }
 
-.booth-sign {
-  height: 9%;
-  margin: 0 3%;
-  display: grid;
+.booth-sign {                                 /* the lit "PHOTOS" box on top of the booth */
+  height: 9%;                                 /* 9% of the booth's height */
+  margin: 0 3%;                               /* inset slightly from the sides so it's narrower than the booth */
+  display: grid;                              /* grid + place-items is the simplest way to centre one child both ways */
   place-items: center;
-  border-radius: 1.5cqw 1.5cqw 0 0;
-  background: linear-gradient(180deg, #fff8e6, #ffe9b8);
-  border: 1.2cqw solid var(--frame);
-  border-bottom: 0;
+  border-radius: 1.5cqw 1.5cqw 0 0;           /* rounded top corners only */
+  background: linear-gradient(180deg, #fff8e6, #ffe9b8);  /* warm white, like a lightbox */
+  border: 1.2cqw solid var(--frame);          /* cream frame around it */
+  border-bottom: 0;                           /* no frame on the bottom (it sits on the booth) */
   box-shadow:
-    0 0 30px rgba(255, 220, 150, .5),
-    inset 0 0 18px rgba(255, 180, 80, .45);
+    0 0 30px rgba(255, 220, 150, .5),         /* outer glow, as if the sign is lit */
+    inset 0 0 18px rgba(255, 180, 80, .45);   /* inner warm glow around the edges */
 }
-.booth-sign span {
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 4.6cqh;
-  letter-spacing: .35em;
-  margin-right: -.35em;
-  text-transform: uppercase;
-  color: #b3121f;
+.booth-sign span {                            /* the word "PHOTOS" */
+  font-family: var(--font-display);           /* heading font */
+  font-weight: 800;                           /* extra bold */
+  font-size: 4.6cqh;                          /* 4.6% of the booth's height */
+  letter-spacing: .35em;                      /* wide spacing between letters */
+  margin-right: -.35em;                       /* letter-spacing adds a gap after the last letter too; this cancels it so the word stays centred */
+  text-transform: uppercase;                  /* display in capitals */
+  color: #b3121f;                             /* red lettering */
 }
 
-.booth-body {
-  flex: 1;
-  display: grid;
-  grid-template-columns: 38% 1fr;
-  gap: 2.2cqw;
-  padding: 2.2cqw;
+.booth-body {                                 /* the main cabinet under the sign */
+  flex: 1;                                    /* take up all remaining height below the sign */
+  display: grid;                              /* two columns: */
+  grid-template-columns: 38% 1fr;             /* left side panel 38% wide, doorway takes the rest */
+  gap: 2.2cqw;                                /* frame thickness between the two columns */
+  padding: 2.2cqw;                            /* frame thickness around the outside */
   background:
-    linear-gradient(90deg, rgba(0,0,0,.08), transparent 10%, transparent 90%, rgba(0,0,0,.12)),
-    var(--frame);
-  border-radius: .8cqw;
-  box-shadow: inset 0 0 0 .4cqw var(--frame-shade);
+    linear-gradient(90deg, rgba(0,0,0,.08), transparent 10%, transparent 90%, rgba(0,0,0,.12)),  /* subtle shading at the left/right edges so it looks 3D */
+    var(--frame);                             /* the cream frame colour (shows through the gaps/padding) */
+  border-radius: .8cqw;                       /* slightly rounded corners */
+  box-shadow: inset 0 0 0 .4cqw var(--frame-shade);  /* a darker cream line just inside the edge */
 }
 
 /* Left side: neon glass + wood panel */
 .booth-side {
-  display: grid;
-  grid-template-rows: 55% 1fr;
-  gap: 2.2cqw;
+  display: grid;                              /* two rows: */
+  grid-template-rows: 55% 1fr;                /* top 55% is the neon glass, the rest is the wood panel */
+  gap: 2.2cqw;                                /* frame bar between them */
 }
-.side-glass {
-  display: grid;
-  place-items: center;
-  border-radius: .5cqw;
+.side-glass {                                 /* red glass panel that holds the neon sign */
+  display: grid;                              /* centre the neon sign... */
+  place-items: center;                        /* ...both horizontally and vertically */
+  border-radius: .5cqw;                       /* slightly rounded corners */
   background:
-    linear-gradient(135deg, rgba(255,255,255,.16), transparent 35%),
-    radial-gradient(ellipse at 50% 50%, #7a0c16, #3a0409 80%);
-  box-shadow: inset 0 0 0 .5cqw var(--frame-shade), inset 0 0 30px rgba(0,0,0,.6);
-  overflow: hidden;
+    linear-gradient(135deg, rgba(255,255,255,.16), transparent 35%),   /* a diagonal reflection in the top-left corner (glass shine) */
+    radial-gradient(ellipse at 50% 50%, #7a0c16, #3a0409 80%);         /* deep red, darker towards the edges */
+  box-shadow: inset 0 0 0 .5cqw var(--frame-shade), inset 0 0 30px rgba(0,0,0,.6);  /* a frame line + dark inner shadow so the glass looks recessed */
+  overflow: hidden;                           /* the neon's glow doesn't spill outside the glass */
 }
-.neon {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: rotate(-8deg);
+.neon {                                       /* wrapper around the two neon words */
+  display: flex;                              /* stack the words... */
+  flex-direction: column;                     /* ...vertically */
+  align-items: center;                        /* centred under each other */
+  transform: rotate(-8deg);                   /* tilted slightly for a hand-made neon look */
 }
-.neon-script {
-  font-family: var(--font-neon);
-  font-size: 10.5cqw;
-  line-height: 1;
-  color: #ffe3ea;
-  text-shadow:
-    0 0 4px #fff,
-    0 0 10px #ff4d79,
-    0 0 22px #ff2d63,
-    0 0 40px #ff2d63;
-  animation: neon-flicker 7s infinite;
+.neon-script {                                /* "Candid" in neon script */
+  font-family: var(--font-neon);              /* the Yellowtail script font */
+  font-size: 10.5cqw;                         /* 10.5% of the booth's width */
+  line-height: 1;                             /* no extra space above/below the line */
+  color: #ffe3ea;                             /* very pale pink: the hot white core of the neon tube */
+  text-shadow:                                /* stacked glows, small to large, make the neon effect */
+    0 0 4px #fff,                             /* tight white glow */
+    0 0 10px #ff4d79,                         /* pink glow */
+    0 0 22px #ff2d63,                         /* wider pink glow */
+    0 0 40px #ff2d63;                         /* widest, faint pink haze */
+  animation: neon-flicker 7s infinite;        /* runs the flicker animation (defined below) every 7 seconds, forever */
 }
-.neon-small {
-  font-weight: 700;
-  font-size: 2.4cqw;
-  letter-spacing: .3em;
-  text-transform: uppercase;
-  color: #fff3c4;
-  text-shadow: 0 0 6px #ffc54d, 0 0 16px #ffae00;
+.neon-small {                                 /* "BOOTH CO." under the script */
+  font-weight: 700;                           /* bold */
+  font-size: 2.4cqw;                          /* 2.4% of the booth's width */
+  letter-spacing: .3em;                       /* spread-out letters */
+  text-transform: uppercase;                  /* capitals */
+  color: #fff3c4;                             /* pale yellow core */
+  text-shadow: 0 0 6px #ffc54d, 0 0 16px #ffae00;  /* amber neon glow */
 }
-@keyframes neon-flicker {
-  0%, 92%, 96%, 100% { opacity: 1; }
-  93%, 95%           { opacity: .55; }
+@keyframes neon-flicker {                     /* defines the flicker: percentages are points through the 7-second loop */
+  0%, 92%, 96%, 100% { opacity: 1; }          /* fully lit almost all the time */
+  93%, 95%           { opacity: .55; }        /* a quick dip around 93–95% of the loop (a brief flicker) */
 }
 
-.side-wood {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2.4cqh;
-  border-radius: .5cqw;
+.side-wood {                                  /* the wood panel below the neon glass */
+  position: relative;                         /* reference point for anything positioned inside */
+  display: flex;                              /* stack the print slot, coin plate and "4 poses" plate... */
+  flex-direction: column;                     /* ...top to bottom */
+  align-items: center;                        /* centred horizontally */
+  justify-content: center;                    /* and centred vertically as a group */
+  gap: 2.4cqh;                                /* space between them */
+  border-radius: .5cqw;                       /* slightly rounded corners */
   background:
-    linear-gradient(180deg, rgba(255,255,255,.08), transparent 30%, rgba(0,0,0,.25)),
-    repeating-linear-gradient(91deg,
-      var(--wood-dark) 0 .5cqw,
-      var(--wood) .5cqw 2cqw,
-      #b06a35 2cqw 2.6cqw,
-      #8a4a20 2.6cqw 4cqw);
-  box-shadow: inset 0 0 0 .5cqw var(--frame-shade), inset 0 0 20px rgba(0,0,0,.4);
+    linear-gradient(180deg, rgba(255,255,255,.08), transparent 30%, rgba(0,0,0,.25)),  /* lighter at top, darker at bottom (lighting) */
+    repeating-linear-gradient(91deg,          /* wood grain: vertical stripes at a 91° angle (very slight slant looks more natural) */
+      var(--wood-dark) 0 .5cqw,               /* dark grain line */
+      var(--wood) .5cqw 2cqw,                 /* main wood */
+      #b06a35 2cqw 2.6cqw,                    /* light streak */
+      #8a4a20 2.6cqw 4cqw);                   /* mid wood; repeats every 4% of booth width */
+  box-shadow: inset 0 0 0 .5cqw var(--frame-shade), inset 0 0 20px rgba(0,0,0,.4);  /* frame line + inner shadow (recessed panel) */
 }
-.print-slot {
-  width: 60%;
-  padding: 1.2cqw;
-  border-radius: .8cqw;
-  background: var(--chrome);
-  box-shadow: 0 2px 6px rgba(0,0,0,.4);
+.print-slot {                                 /* chrome surround of the "Photos here" slot */
+  width: 60%;                                 /* 60% of the wood panel's width */
+  padding: 1.2cqw;                            /* chrome border thickness around the black slot */
+  border-radius: .8cqw;                       /* rounded corners */
+  background: var(--chrome);                  /* polished-metal gradient */
+  box-shadow: 0 2px 6px rgba(0,0,0,.4);       /* small drop shadow so it sits on the wood */
 }
-.print-slot span {
-  display: block;
-  height: 2.6cqh;
-  border-radius: .4cqw;
-  background: #111;
-  color: #9a9a9a;
-  font-size: 1.5cqw;
-  font-weight: 700;
-  letter-spacing: .15em;
-  text-transform: uppercase;
-  text-align: center;
-  line-height: 2.6cqh;
+.print-slot span {                            /* the black slot itself, with "PHOTOS HERE" printed in it */
+  display: block;                             /* behave like a box so height applies */
+  height: 2.6cqh;                             /* slot height */
+  border-radius: .4cqw;                       /* slightly rounded */
+  background: #111;                           /* black opening */
+  color: #9a9a9a;                             /* grey text */
+  font-size: 1.5cqw;                          /* tiny label text */
+  font-weight: 700;                           /* bold */
+  letter-spacing: .15em;                      /* spaced letters */
+  text-transform: uppercase;                  /* capitals */
+  text-align: center;                         /* centred horizontally */
+  line-height: 2.6cqh;                        /* line height = box height, which centres one line of text vertically */
 }
-.coin-plate {
-  display: flex;
-  gap: 1.4cqw;
-  padding: 1.2cqw 1.8cqw;
-  border-radius: .6cqw;
-  background: var(--chrome);
-  box-shadow: 0 2px 6px rgba(0,0,0,.4);
+.coin-plate {                                 /* chrome plate with two coin slots */
+  display: flex;                              /* the two slots side by side */
+  gap: 1.4cqw;                                /* space between the slots */
+  padding: 1.2cqw 1.8cqw;                     /* chrome around them (top/bottom, left/right) */
+  border-radius: .6cqw;                       /* rounded corners */
+  background: var(--chrome);                  /* polished metal */
+  box-shadow: 0 2px 6px rgba(0,0,0,.4);       /* drop shadow */
 }
-.coin-plate i {
-  width: 3.2cqw;
-  height: 3.2cqw;
-  background: #111;
-  border-radius: .3cqw;
+.coin-plate i {                               /* each coin slot (the <i> tags are just empty boxes) */
+  width: 3.2cqw;                              /* square... */
+  height: 3.2cqw;                             /* ...slot */
+  background: #111;                           /* black */
+  border-radius: .3cqw;                       /* slightly rounded */
 }
-.poses-plate {
-  margin: 0;
-  padding: .6cqw 2cqw;
-  border-radius: 99px;
-  background: #f6ecd2;
-  color: #8e0c1a;
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 2.2cqw;
-  letter-spacing: .2em;
-  text-transform: uppercase;
+.poses-plate {                                /* the "4 POSES" label */
+  margin: 0;                                  /* remove the default paragraph margins */
+  padding: .6cqw 2cqw;                        /* space inside the label */
+  border-radius: 99px;                        /* pill shape */
+  background: #f6ecd2;                        /* cream */
+  color: #8e0c1a;                             /* dark red text */
+  font-family: var(--font-display);           /* heading font */
+  font-weight: 800;                           /* extra bold */
+  font-size: 2.2cqw;                          /* small text, scaled to the booth */
+  letter-spacing: .2em;                       /* spaced letters */
+  text-transform: uppercase;                  /* capitals */
 }
 
 /* Right side: the entry the curtain hangs in */
 .booth-entry {
-  display: flex;
-  flex-direction: column;
+  display: flex;                              /* stack header bar, doorway and sill... */
+  flex-direction: column;                     /* ...top to bottom */
 }
-.entry-header {
-  height: 6%;
-  background: linear-gradient(180deg, #fff6df, var(--frame) 60%, var(--frame-shade));
-  border-radius: .4cqw .4cqw 0 0;
+.entry-header {                               /* cream bar above the doorway */
+  height: 6%;                                 /* 6% of the entry's height */
+  background: linear-gradient(180deg, #fff6df, var(--frame) 60%, var(--frame-shade));  /* light-to-dark so it looks like a rounded metal bar */
+  border-radius: .4cqw .4cqw 0 0;             /* rounded top corners */
 }
-.doorway {
-  flex: 1;
-  background: #160606;  /* hidden under the interior layer */
+.doorway {                                    /* the opening. booth.js measures this box to know where to show the inside of the booth */
+  flex: 1;                                    /* fill all height between header and sill */
+  background: #160606;                        /* near-black; normally hidden under the interior layer */
 }
-.entry-sill {
-  height: 3%;
-  background: linear-gradient(180deg, var(--frame-shade), var(--frame));
+.entry-sill {                                 /* cream strip at the bottom of the doorway */
+  height: 3%;                                 /* thin */
+  background: linear-gradient(180deg, var(--frame-shade), var(--frame));  /* darker top edge for depth */
 }
 
-/* ---------- Curtain + rail (overlay layer) ---------- */
+/* ---------- Curtain + rail (overlay layer) ----------
+   These live in .overlay, not inside the booth, so they can sit
+   above the interior layer. booth.js gives .door-dress the exact
+   position and size of .doorway so it lines up perfectly. */
 .door-dress {
   position: absolute;          /* left/top/width/height set by JS */
-  box-shadow: inset 0 0 30px rgba(0,0,0,.65), inset 0 12px 20px rgba(0,0,0,.5);
+  box-shadow: inset 0 0 30px rgba(0,0,0,.65), inset 0 12px 20px rgba(0,0,0,.5);  /* dark shading inside the doorway edges (and extra under the top) so it looks deep */
 }
-.rail {
-  position: absolute;
-  top: 1.5%;
-  left: 0;
-  right: 0;
-  height: 2.4%;
-  background: var(--chrome);
-  box-shadow: 0 3px 6px rgba(0,0,0,.5);
-  z-index: 2;
-  opacity: calc(1 - var(--zoom) * 2);
+.rail {                        /* the chrome curtain rail */
+  position: absolute;          /* placed within .door-dress */
+  top: 1.5%;                   /* just below the top of the doorway */
+  left: 0;                     /* full... */
+  right: 0;                    /* ...width */
+  height: 2.4%;                /* rail thickness */
+  background: var(--chrome);   /* polished metal */
+  box-shadow: 0 3px 6px rgba(0,0,0,.5);   /* shadow beneath it */
+  z-index: 2;                  /* above the curtain, so the rings look like they hang from it */
+  opacity: calc(1 - var(--zoom) * 2);     /* fades out during the first half of the zoom (gone by --zoom 0.5) */
 }
-.satin {
-  position: absolute;
-  top: 2%;
-  right: 0;
-  width: 100%;
-  height: 82%;
-  transform-origin: right center;
-  /* bunches toward the right, then slides out of view as you step in */
+.satin {                       /* the curtain itself */
+  position: absolute;          /* placed within .door-dress */
+  top: 2%;                     /* hangs from the rail */
+  right: 0;                    /* anchored to the right edge (it gathers to the right) */
+  width: 100%;                 /* full doorway width when closed */
+  height: 82%;                 /* stops short of the floor, so you see the checkered floor beneath it */
+  transform-origin: right center;   /* squashing (scaleX) pulls it toward the right edge */
+  /* bunches toward the right, then slides out of view as you step in.
+     Read right to left: first scaleX squeezes it to between 100% (--open 0)
+     and 20% (--open 1) of its width; then translateX pushes it right by up
+     to 130% of its width as --zoom goes 0 → 1. */
   transform: translateX(calc(130% * var(--zoom))) scaleX(calc(1 - .8 * var(--open)));
   background:
     /* shading: darker under the rail and at the hem */
     linear-gradient(180deg, rgba(0,0,0,.45), rgba(0,0,0,0) 14%, rgba(0,0,0,0) 82%, rgba(0,0,0,.35)),
-    /* satin folds, 8 across */
+    /* satin folds, 8 across: one fold drawn dark → bright → dark, sized to 12.5% (1/8) of the
+       width and repeated horizontally (repeat-x). Squashing the curtain squashes the folds too,
+       which is what makes it look gathered. */
     linear-gradient(90deg,
-      var(--satin-dark) 0%,
-      var(--satin) 18%,
-      var(--satin-light) 38%,
-      var(--satin-sheen) 48%,
-      var(--satin-light) 56%,
-      var(--satin) 76%,
-      var(--satin-dark) 100%) 0 0 / 12.5% 100% repeat-x;
-  border-radius: 0 0 2px 2px;
-  box-shadow: -8px 0 20px rgba(0,0,0,.35);
+      var(--satin-dark) 0%,         /* crease */
+      var(--satin) 18%,             /* body */
+      var(--satin-light) 38%,       /* lit side */
+      var(--satin-sheen) 48%,       /* shine */
+      var(--satin-light) 56%,       /* lit side */
+      var(--satin) 76%,             /* body */
+      var(--satin-dark) 100%) 0 0 / 12.5% 100% repeat-x;   /* position 0 0, size 12.5% wide × full height, repeat across */
+  border-radius: 0 0 2px 2px;       /* barely rounded bottom corners */
+  box-shadow: -8px 0 20px rgba(0,0,0,.35);  /* shadow cast to the left of the curtain's edge */
 }
-.satin::before {              /* curtain rings on the rail */
-  content: "";
-  position: absolute;
-  top: -1%;
-  left: 0;
-  right: 0;
-  height: 4%;
+.satin::before {               /* curtain rings on the rail: a decorative strip drawn along the top of the curtain */
+  content: "";                 /* required for ::before to show */
+  position: absolute;          /* placed within .satin */
+  top: -1%;                    /* poke slightly above the curtain's top edge */
+  left: 0;                     /* full... */
+  right: 0;                    /* ...width */
+  height: 4%;                  /* ring size */
   background: radial-gradient(circle at 50% 50%,
-      transparent 30%, #eee 34%, #888 52%, transparent 56%) 0 0 / 12.5% 100% repeat-x;
+      transparent 30%, #eee 34%, #888 52%, transparent 56%) 0 0 / 12.5% 100% repeat-x;  /* draws one ring (a circle outline: clear centre, light-to-grey band, clear outside); one per fold, repeated 8 times */
 }
-@media (prefers-reduced-motion: no-preference) {
-  .booth-hero.at-rest .satin { animation: satin-sway 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: no-preference) {   /* only if the visitor hasn't asked their device to reduce motion... */
+  .booth-hero.at-rest .satin { animation: satin-sway 5s ease-in-out infinite; }  /* ...gently sway the curtain while it's fully closed (booth.js adds .at-rest) */
 }
-@keyframes satin-sway {
-  0%, 100% { translate: 0 0; }
-  50%      { translate: -1.2% 0; }
+@keyframes satin-sway {        /* the sway: */
+  0%, 100% { translate: 0 0; }       /* start and end in place */
+  50%      { translate: -1.2% 0; }   /* halfway through, nudged 1.2% to the left */
 }
 
 /* ---------- Inside the booth ---------- */
 .interior {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  clip-path: inset(50%);       /* set to the doorway each frame by JS */
+  position: absolute;          /* placed within .stage */
+  inset: 0;                    /* fills the whole screen... */
+  z-index: 2;                  /* above the room/booth, below the curtain */
+  clip-path: inset(50%);       /* ...but cut down to just the doorway's rectangle (booth.js updates this every frame; inset(50%) hides it until then) */
 }
-.scene {
-  position: absolute;
-  inset: 0;
-  transform-origin: 50% 50%;
-  color: var(--cream);
+.scene {                       /* everything inside the booth; booth.js scales and moves this as you zoom in */
+  position: absolute;          /* placed within .interior */
+  inset: 0;                    /* full screen size */
+  transform-origin: 50% 50%;   /* scale around its centre */
+  color: var(--cream);         /* light text by default */
 }
 
-/* A one-point-perspective box: back wall, sides, ceiling, floor */
-.wall { position: absolute; inset: 0; }
-.wall-back {
+/* A one-point-perspective box: back wall, sides, ceiling, floor.
+   Every .wall is a full-screen layer; clip-path cuts each one into a
+   trapezoid so together they look like the inside of a box. */
+.wall { position: absolute; inset: 0; }    /* every wall layer fills the scene */
+.wall-back {                               /* the wall you face, behind the camera */
   background:
-    radial-gradient(ellipse 50% 55% at 50% 40%, rgba(255, 200, 160, .22), transparent 70%),
+    radial-gradient(ellipse 50% 55% at 50% 40%, rgba(255, 200, 160, .22), transparent 70%),   /* warm light pooling in the middle */
     repeating-linear-gradient(90deg,
-      rgba(0,0,0,.25) 0 4px, rgba(255,255,255,.04) 4px 18px, rgba(0,0,0,.1) 18px 30px),
-    linear-gradient(180deg, #7d0f19, #4c060d);
+      rgba(0,0,0,.25) 0 4px, rgba(255,255,255,.04) 4px 18px, rgba(0,0,0,.1) 18px 30px),      /* faint vertical pleats, repeating every 30px */
+    linear-gradient(180deg, #7d0f19, #4c060d);                                                /* red, darker towards the bottom */
 }
 .wall-left,
-.wall-right {
+.wall-right {                              /* both side walls get wood panelling */
   background:
-    linear-gradient(180deg, rgba(0,0,0,.35), transparent 30%, rgba(0,0,0,.4)),
-    repeating-linear-gradient(90deg, var(--wood-dark) 0 6px, var(--wood) 6px 26px, #b06a35 26px 32px, #8a4a20 32px 50px);
+    linear-gradient(180deg, rgba(0,0,0,.35), transparent 30%, rgba(0,0,0,.4)),               /* darker at top and bottom */
+    repeating-linear-gradient(90deg, var(--wood-dark) 0 6px, var(--wood) 6px 26px, #b06a35 26px 32px, #8a4a20 32px 50px);  /* wood planks repeating every 50px */
 }
-.wall-left  { clip-path: polygon(0 0, 10% 9%, 10% 86%, 0 100%); }
-.wall-right { clip-path: polygon(100% 0, 90% 9%, 90% 86%, 100% 100%); }
+/* polygon() lists corner points as "x y" pairs, in % of the box */
+.wall-left  { clip-path: polygon(0 0, 10% 9%, 10% 86%, 0 100%); }        /* trapezoid on the left: screen edge to 10% in */
+.wall-right { clip-path: polygon(100% 0, 90% 9%, 90% 86%, 100% 100%); }  /* mirror image on the right */
 .wall-left::after,
-.wall-right::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.25); }
+.wall-right::after { content: ""; position: absolute; inset: 0; background: rgba(0,0,0,.25); }  /* a 25% black layer over the side walls so they look less lit than the back wall */
 .wall-ceiling {
-  clip-path: polygon(0 0, 100% 0, 90% 9%, 10% 9%);
-  background: radial-gradient(ellipse 30% 100% at 50% 0%, #fff4d8, #c9b58a 40%, #5a4a30);
+  clip-path: polygon(0 0, 100% 0, 90% 9%, 10% 9%);                       /* trapezoid across the top */
+  background: radial-gradient(ellipse 30% 100% at 50% 0%, #fff4d8, #c9b58a 40%, #5a4a30);  /* a bright light in the middle of the ceiling, fading out */
 }
 .wall-floor {
-  clip-path: polygon(0 100%, 10% 86%, 90% 86%, 100% 100%);
-  overflow: hidden;
-  perspective: 300px;
+  clip-path: polygon(0 100%, 10% 86%, 90% 86%, 100% 100%);               /* trapezoid across the bottom */
+  overflow: hidden;            /* keep the tilted checkerboard inside */
+  perspective: 300px;          /* gives 3D depth to children (smaller = more dramatic perspective) */
 }
-.checker {
-  position: absolute;
-  left: -50%;
+.checker {                     /* the black-and-white checkered floor */
+  position: absolute;          /* placed within .wall-floor */
+  left: -50%;                  /* extend well past both sides so the tilted edges are never visible */
   right: -50%;
-  top: 86%;
-  height: 60%;
-  transform-origin: 50% 0;
-  transform: rotateX(62deg);
-  background: repeating-conic-gradient(#151515 0 25%, #efe8d6 0 50%) 50% 0 / 70px 70px;
-  box-shadow: inset 0 40px 40px -20px rgba(0,0,0,.6);
+  top: 86%;                    /* starts where the back wall meets the floor */
+  height: 60%;                 /* tall enough to reach the bottom once tilted */
+  transform-origin: 50% 0;     /* tilt around its top edge (like a door hinged at the top) */
+  transform: rotateX(62deg);   /* tilt it back 62° so it lies flat like a floor, using the 3D perspective above */
+  background: repeating-conic-gradient(#151515 0 25%, #efe8d6 0 50%) 50% 0 / 70px 70px;  /* the checkerboard: a 4-quarter pattern (black, cream, black, cream) in 70px tiles */
+  box-shadow: inset 0 40px 40px -20px rgba(0,0,0,.6);   /* shadow at the far edge, against the back wall */
 }
 
 /* Camera unit on the back wall */
 .cam-unit {
-  position: absolute;
-  top: 11%;
-  left: 50%;
-  transform: translateX(-50%);
-  width: clamp(180px, 22vw, 300px);
-  padding: 12px 14px 10px;
-  border-radius: 16px;
-  background: linear-gradient(180deg, #fff6df, var(--frame) 50%, var(--frame-shade));
-  box-shadow: 0 10px 30px rgba(0,0,0,.5), inset 0 0 0 2px rgba(0,0,0,.08);
-  text-align: center;
+  position: absolute;          /* placed within .scene */
+  top: 11%;                    /* just below the ceiling */
+  left: 50%;                   /* left edge at the centre... */
+  transform: translateX(-50%); /* ...then shifted back by half its width, so it's centred */
+  width: clamp(180px, 22vw, 300px);   /* 22% of window width, but at least 180px and at most 300px */
+  padding: 12px 14px 10px;     /* space inside (top, sides, bottom) */
+  border-radius: 16px;         /* rounded corners */
+  background: linear-gradient(180deg, #fff6df, var(--frame) 50%, var(--frame-shade));  /* cream metal, darker at the bottom */
+  box-shadow: 0 10px 30px rgba(0,0,0,.5), inset 0 0 0 2px rgba(0,0,0,.08);           /* drop shadow on the wall + a faint edge line */
+  text-align: center;          /* centre the label text */
 }
-.flash-bar {
-  height: 14px;
-  margin-bottom: 10px;
-  border-radius: 6px;
-  background: linear-gradient(180deg, #fff, #ddd);
-  box-shadow: inset 0 0 0 2px #bbb, 0 0 calc(30px * var(--zoom)) rgba(255,255,255,calc(.6 * var(--zoom)));
+.flash-bar {                   /* the white flash light strip across the top of the camera unit */
+  height: 14px;                /* strip height */
+  margin-bottom: 10px;         /* gap above the camera window */
+  border-radius: 6px;          /* rounded ends */
+  background: linear-gradient(180deg, #fff, #ddd);   /* white, slightly grey at the bottom */
+  box-shadow: inset 0 0 0 2px #bbb, 0 0 calc(30px * var(--zoom)) rgba(255,255,255,calc(.6 * var(--zoom)));  /* grey outline, plus a glow that grows brighter and wider as you zoom in */
 }
-.cam-window {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  border-radius: 10px;
-  background: radial-gradient(ellipse at 30% 25%, #3a3a3a, #080808 70%);
-  box-shadow: inset 0 0 0 4px #222, inset 0 6px 14px rgba(0,0,0,.8);
-  display: grid;
-  place-items: center;
+.cam-window {                  /* the dark glass window the lens sits behind */
+  position: relative;          /* so the ready light can be positioned inside it */
+  aspect-ratio: 16 / 10;       /* always 16:10 proportions */
+  border-radius: 10px;         /* rounded corners */
+  background: radial-gradient(ellipse at 30% 25%, #3a3a3a, #080808 70%);   /* dark glass with a faint highlight top-left */
+  box-shadow: inset 0 0 0 4px #222, inset 0 6px 14px rgba(0,0,0,.8);        /* a dark bezel + inner shadow so the glass looks set in */
+  display: grid;               /* centre the lens... */
+  place-items: center;         /* ...in the middle of the window */
 }
-.lens {
-  width: 42%;
-  aspect-ratio: 1;
-  border-radius: 50%;
+.lens {                        /* the camera lens */
+  width: 42%;                  /* 42% of the window's width */
+  aspect-ratio: 1;             /* perfectly square... */
+  border-radius: 50%;          /* ...then rounded into a circle */
   background:
-    radial-gradient(circle at 38% 34%, rgba(255,255,255,.55) 0 6%, transparent 9%),
-    radial-gradient(circle, #1b2a3a 0 30%, #0a0a0a 32% 48%, #444 50% 56%, #111 58% 70%, #555 72% 76%, #111 78%);
+    radial-gradient(circle at 38% 34%, rgba(255,255,255,.55) 0 6%, transparent 9%),   /* small white reflection dot, upper-left */
+    radial-gradient(circle, #1b2a3a 0 30%, #0a0a0a 32% 48%, #444 50% 56%, #111 58% 70%, #555 72% 76%, #111 78%);  /* concentric rings: blue-black glass centre, then dark/grey metal rings outward */
 }
-.ready-light {
-  position: absolute;
-  top: 10px;
-  right: 12px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  background: #ff3344;
-  box-shadow: 0 0 10px #ff3344;
-  animation: blink 1s steps(2, start) infinite;
+.ready-light {                 /* small blinking red light in the corner of the camera window */
+  position: absolute;          /* placed within .cam-window */
+  top: 10px;                   /* 10px from the top */
+  right: 12px;                 /* 12px from the right */
+  width: 10px;                 /* 10px... */
+  height: 10px;                /* ...square... */
+  border-radius: 50%;          /* ...made round */
+  background: #ff3344;         /* red */
+  box-shadow: 0 0 10px #ff3344;   /* red glow */
+  animation: blink 1s steps(2, start) infinite;   /* on/off every half second, forever. steps(2) makes it snap rather than fade */
 }
-@keyframes blink { to { visibility: hidden; } }
-.cam-label {
-  margin: 8px 0 0;
-  font-size: .68rem;
-  font-weight: 700;
-  letter-spacing: .25em;
-  text-transform: uppercase;
-  color: #8e0c1a;
+@keyframes blink { to { visibility: hidden; } }    /* the blink: alternates between visible and hidden */
+.cam-label {                   /* "LOOK HERE · SMILE" under the camera */
+  margin: 8px 0 0;             /* 8px gap above, none elsewhere */
+  font-size: .68rem;           /* small */
+  font-weight: 700;            /* bold */
+  letter-spacing: .25em;       /* spaced letters */
+  text-transform: uppercase;   /* capitals */
+  color: #8e0c1a;              /* dark red */
 }
 
 /* Headline content on the back wall */
 .scene-copy {
-  position: absolute;
-  left: 50%;
-  top: calc(11% + clamp(150px, 17vw, 230px) + 3vh);
-  transform: translateX(-50%);
-  width: min(78%, 760px);
-  text-align: center;
+  position: absolute;          /* placed within .scene */
+  left: 50%;                   /* left edge at the centre... */
+  top: calc(11% + clamp(150px, 17vw, 230px) + 3vh);   /* starts below the camera unit: camera's top (11%) + roughly the camera's height + a small gap */
+  transform: translateX(-50%); /* ...shifted back by half its width to centre it */
+  width: min(78%, 760px);      /* 78% of the screen, but no wider than 760px */
+  text-align: center;          /* centre all the text */
 }
-.scene-copy .eyebrow { color: var(--gold); margin-bottom: .6rem; }
-.scene-copy h1 {
-  font-size: clamp(2.2rem, 5.6vw, 4.6rem);
-  font-weight: 800;
-  letter-spacing: -.02em;
-  text-shadow: 0 4px 20px rgba(0,0,0,.4);
+.scene-copy .eyebrow { color: var(--gold); margin-bottom: .6rem; }   /* "PHOTO BOOTH RENTALS" in gold, with a small gap below */
+.scene-copy h1 {               /* "Say cheese. We'll catch the rest." */
+  font-size: clamp(2.2rem, 5.6vw, 4.6rem);   /* 5.6% of window width, between 2.2rem and 4.6rem */
+  font-weight: 800;            /* extra bold */
+  letter-spacing: -.02em;      /* letters slightly tighter (looks better at large sizes) */
+  text-shadow: 0 4px 20px rgba(0,0,0,.4);    /* soft shadow so it stands off the wall */
 }
-.scene-copy h1 em {
-  font-style: italic;
-  font-weight: 400;
-  color: var(--gold-light);
+.scene-copy h1 em {            /* the italic second line */
+  font-style: italic;          /* italic */
+  font-weight: 400;            /* regular weight (contrast with the bold first line) */
+  color: var(--gold-light);    /* pale gold */
 }
-.lede {
-  max-width: 32rem;
-  font-size: clamp(.95rem, 1.6vw, 1.15rem);
-  line-height: 1.55;
-  color: rgba(251, 245, 236, .85);
-  margin: 1rem auto 1.5rem;
+.lede {                        /* the paragraph under the headline */
+  max-width: 32rem;            /* stop lines getting too long to read comfortably */
+  font-size: clamp(.95rem, 1.6vw, 1.15rem);  /* scales with the window, within limits */
+  line-height: 1.55;           /* comfortable spacing between lines */
+  color: rgba(251, 245, 236, .85);           /* cream at 85% opacity: slightly softer than the headline */
+  margin: 1rem auto 1.5rem;    /* space above and below; "auto" left/right centres the box */
 }
 
 /* Photostrip printing out of a slot on the right */
-.strip-slot {
-  position: absolute;
-  top: 24%;
-  right: 13%;
-  width: clamp(70px, 7vw, 100px);
-  padding-top: 8px;
-  overflow: hidden;
-  height: 60%;
+.strip-slot {                  /* a window that the strip slides down inside */
+  position: absolute;          /* placed within .scene */
+  top: 24%;                    /* 24% down the screen */
+  right: 13%;                  /* 13% in from the right (just inside the right wall) */
+  width: clamp(70px, 7vw, 100px);   /* strip width: 7% of the window, between 70px and 100px */
+  padding-top: 8px;            /* leave room for the slot itself at the top */
+  overflow: hidden;            /* the strip is invisible until it slides down into this box (that's what makes it look like it's coming out of the slot) */
+  height: 60%;                 /* how far the strip can travel */
 }
 .strip-slot::before {          /* the slot itself */
-  content: "";
-  position: absolute;
-  top: 0; left: -6px; right: -6px;
-  height: 8px;
-  border-radius: 4px;
-  background: #0b0b0b;
-  box-shadow: 0 0 0 3px #bdbdbd;
-  z-index: 1;
+  content: "";                 /* required for ::before */
+  position: absolute;          /* placed within .strip-slot */
+  top: 0; left: -6px; right: -6px;   /* at the top, slightly wider than the strip */
+  height: 8px;                 /* slot height */
+  border-radius: 4px;          /* rounded ends */
+  background: #0b0b0b;         /* black opening */
+  box-shadow: 0 0 0 3px #bdbdbd;     /* grey metal rim around it */
+  z-index: 1;                  /* above the strip, so the strip looks like it comes out from underneath */
 }
-.photostrip {
-  background: #fbf8f1;
-  padding: 6px 6px 4px;
-  box-shadow: 0 6px 14px rgba(0,0,0,.4);
+.photostrip {                  /* the printed strip of 4 photos */
+  background: #fbf8f1;         /* photo-paper white */
+  padding: 6px 6px 4px;        /* white border around the photos */
+  box-shadow: 0 6px 14px rgba(0,0,0,.4);   /* shadow on the wall behind */
+  /* --strip 0: moved up by its full height (hidden above the slot).
+     --strip 1: in its natural position, fully out, tilted 2°. */
   transform: translateY(calc(-101% + 101% * var(--strip))) rotate(calc(2deg * var(--strip)));
-  transform-origin: top center;
+  transform-origin: top center;   /* the tilt pivots from the top, like it's hanging out of the slot */
 }
-.frame {
-  aspect-ratio: 4 / 3;
-  margin-bottom: 5px;
-  background: linear-gradient(160deg, #5b4a42, #2b2220);
-  position: relative;
-  overflow: hidden;
+.frame {                       /* each of the 4 photo frames */
+  aspect-ratio: 4 / 3;         /* landscape photo shape */
+  margin-bottom: 5px;          /* white gap between photos */
+  background: linear-gradient(160deg, #5b4a42, #2b2220);   /* placeholder: dark sepia gradient */
+  position: relative;          /* so the silhouette can be positioned inside */
+  overflow: hidden;            /* clip the silhouette to the frame */
 }
-/* simple silhouette placeholders */
+/* simple silhouette placeholders: a head-and-shoulders shape in each frame.
+   Replace .frame backgrounds with real photos (background-image: url(...)) and delete this rule. */
 .frame::before {
-  content: "";
-  position: absolute;
-  left: 50%; bottom: -30%;
-  width: 46%;
-  aspect-ratio: 1 / 1.3;
-  transform: translateX(-50%);
-  border-radius: 50% 50% 40% 40%;
-  background: radial-gradient(circle at 50% 28%, #c9b8a6 0 24%, transparent 25%), radial-gradient(ellipse at 50% 100%, #a8968a 0 60%, transparent 61%);
-  opacity: .8;
+  content: "";                 /* required for ::before */
+  position: absolute;          /* placed within .frame */
+  left: 50%; bottom: -30%;     /* centred, and pushed down so the shoulders run off the bottom */
+  width: 46%;                  /* 46% of the frame's width */
+  aspect-ratio: 1 / 1.3;       /* taller than wide */
+  transform: translateX(-50%); /* centre it on its left position */
+  border-radius: 50% 50% 40% 40%;   /* rounded shape */
+  background: radial-gradient(circle at 50% 28%, #c9b8a6 0 24%, transparent 25%), radial-gradient(ellipse at 50% 100%, #a8968a 0 60%, transparent 61%);  /* a circle (head) on top of a wide oval (shoulders) */
+  opacity: .8;                 /* slightly faded */
 }
-.f2 { background: linear-gradient(160deg, #6b5a50, #352a26); }
-.f3 { background: linear-gradient(160deg, #4f413a, #241c1a); }
-.f4 { background: linear-gradient(160deg, #75645a, #3b2f2a); }
-.f2::before { left: 35%; } .f3::before { left: 62%; }
-.photostrip p {
-  margin: 0;
-  font-family: var(--font-neon);
-  font-size: .7rem;
-  color: #8e0c1a;
-  text-align: center;
+.f2 { background: linear-gradient(160deg, #6b5a50, #352a26); }   /* frame 2: slightly different tone so the photos don't look identical */
+.f3 { background: linear-gradient(160deg, #4f413a, #241c1a); }   /* frame 3 */
+.f4 { background: linear-gradient(160deg, #75645a, #3b2f2a); }   /* frame 4 */
+.f2::before { left: 35%; } .f3::before { left: 62%; }            /* move the person left in frame 2 and right in frame 3 ("different poses") */
+.photostrip p {                /* "Candid Booth Co." printed at the bottom of the strip */
+  margin: 0;                   /* no default paragraph spacing */
+  font-family: var(--font-neon);   /* script font */
+  font-size: .7rem;            /* small */
+  color: #8e0c1a;              /* dark red */
+  text-align: center;          /* centred */
 }
 
 /* ---------- Flash + prompt ---------- */
-.flash {
-  position: absolute;
-  inset: 0;
-  z-index: 8;
-  background: #fff;
-  opacity: 0;
-  pointer-events: none;
+.flash {                       /* full-screen white layer used for the camera flash */
+  position: absolute;          /* placed within .stage */
+  inset: 0;                    /* covers the whole screen */
+  z-index: 8;                  /* above all the scene layers */
+  background: #fff;            /* white */
+  opacity: 0;                  /* invisible normally */
+  pointer-events: none;        /* never blocks clicks */
 }
-.flash.fire { animation: flash .7s ease-out; }
+.flash.fire { animation: flash .7s ease-out; }   /* booth.js adds .fire once you're fully inside: plays the flash once over 0.7s */
 @keyframes flash {
-  0%   { opacity: .9; }
-  100% { opacity: 0; }
+  0%   { opacity: .9; }        /* starts almost solid white... */
+  100% { opacity: 0; }         /* ...and fades to nothing */
 }
 
-.scroll-prompt {
-  position: absolute;
-  left: 0; right: 0; bottom: 1.6%;
-  z-index: 9;
-  margin: 0;
-  text-align: center;
-  color: var(--gold-light);
-  font-size: .8rem;
-  font-weight: 700;
-  letter-spacing: .25em;
-  text-transform: uppercase;
-  text-shadow: 0 1px 4px rgba(0,0,0,.8);
-  opacity: calc(1 - var(--open) * 4);
-  pointer-events: none;
+.scroll-prompt {               /* "SCROLL TO STEP INSIDE ↓" at the bottom of the first screen */
+  position: absolute;          /* placed within .stage */
+  left: 0; right: 0; bottom: 1.6%;   /* full width, near the bottom */
+  z-index: 9;                  /* on top of everything */
+  margin: 0;                   /* no default paragraph spacing */
+  text-align: center;          /* centred */
+  color: var(--gold-light);    /* pale gold */
+  font-size: .8rem;            /* small */
+  font-weight: 700;            /* bold */
+  letter-spacing: .25em;       /* spaced letters */
+  text-transform: uppercase;   /* capitals */
+  text-shadow: 0 1px 4px rgba(0,0,0,.8);   /* dark shadow so it reads on the carpet */
+  opacity: calc(1 - var(--open) * 4);      /* fades out quickly once the curtain starts opening (gone by --open 0.25) */
+  pointer-events: none;        /* never blocks clicks */
 }
-.arrow { display: inline-block; animation: bob 1.6s ease-in-out infinite; }
+.arrow { display: inline-block; animation: bob 1.6s ease-in-out infinite; }   /* the ↓ arrow bobs up and down forever (inline-block is needed for transform to work on inline text) */
 @keyframes bob {
-  0%, 100% { transform: translateY(0); }
-  50%      { transform: translateY(5px); }
+  0%, 100% { transform: translateY(0); }   /* resting position */
+  50%      { transform: translateY(5px); } /* 5px lower at the midpoint */
 }
 
 /* Small screens: tighten the interior */
-@media (max-width: 760px) {
-  .strip-slot { display: none; }
-  .wall-left  { clip-path: polygon(0 0, 6% 7%, 6% 90%, 0 100%); }
+@media (max-width: 760px) {    /* rules below only apply when the window is 760px wide or less */
+  .strip-slot { display: none; }   /* no room for the photostrip on phones: hide it */
+  .wall-left  { clip-path: polygon(0 0, 6% 7%, 6% 90%, 0 100%); }        /* thinner side walls (6% instead of 10%) */
   .wall-right { clip-path: polygon(100% 0, 94% 7%, 94% 90%, 100% 100%); }
-  .wall-ceiling { clip-path: polygon(0 0, 100% 0, 94% 7%, 6% 7%); }
-  .wall-floor { clip-path: polygon(0 100%, 6% 90%, 94% 90%, 100% 100%); }
-  .checker { top: 90%; }
-  .cam-unit { top: 10%; width: 46vw; padding: 8px 10px 6px; }
-  .scene-copy { top: calc(10% + 46vw * .62 + 60px); width: 86%; }
-  .scene-copy h1 { font-size: clamp(2rem, 9vw, 2.6rem); }
+  .wall-ceiling { clip-path: polygon(0 0, 100% 0, 94% 7%, 6% 7%); }      /* shorter ceiling (7% instead of 9%) */
+  .wall-floor { clip-path: polygon(0 100%, 6% 90%, 94% 90%, 100% 100%); }   /* shorter floor (10% instead of 14%) */
+  .checker { top: 90%; }       /* checkerboard starts where the new floor starts */
+  .cam-unit { top: 10%; width: 46vw; padding: 8px 10px 6px; }        /* camera unit wider relative to the narrow screen, with tighter padding */
+  .scene-copy { top: calc(10% + 46vw * .62 + 60px); width: 86%; }   /* headline starts below the (now differently sized) camera unit, and uses more of the width */
+  .scene-copy h1 { font-size: clamp(2rem, 9vw, 2.6rem); }           /* smaller headline that fits a phone */
 }
 
-/* Reduced motion: no scroll sequence; you start inside the booth */
+/* Reduced motion: no scroll sequence; you start inside the booth.
+   Applies when the visitor has turned on "reduce motion" in their device settings. */
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .booth-hero { height: 100vh; height: 100svh; }
-  .arrow, .ready-light, .neon-script { animation: none; }
+  html { scroll-behavior: auto; }                          /* jump to sections instead of gliding */
+  .booth-hero { height: 100vh; height: 100svh; }           /* hero is just one screen tall (nothing to scroll through) */
+  .arrow, .ready-light, .neon-script { animation: none; }  /* stop the bobbing arrow, blinking light and neon flicker */
 }
+
 
 /* =========================================================
-   Buttons
+   4. BUTTONS AND SHARED BITS
    ========================================================= */
-.btn {
-  display: inline-block;
-  padding: .9rem 1.6rem;
-  border-radius: 999px;
-  font-weight: 700;
-  text-decoration: none;
-  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+.btn {                         /* base style for every button-looking link */
+  display: inline-block;       /* sits in a line with other content but accepts padding properly */
+  padding: .9rem 1.6rem;       /* space inside (top/bottom, left/right) */
+  border-radius: 999px;        /* pill shape */
+  font-weight: 700;            /* bold */
+  text-decoration: none;       /* no underline */
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease;   /* animate hover changes over 0.2s */
 }
-.btn:hover { transform: translateY(-2px); }
-.btn-primary {
-  background: linear-gradient(180deg, var(--gold-light), var(--gold));
-  color: var(--ink);
-  box-shadow: 0 6px 20px rgba(212, 166, 74, .35);
+.btn:hover { transform: translateY(-2px); }   /* lifts up 2px when the mouse is over it */
+.btn-primary {                 /* the gold, filled button */
+  background: linear-gradient(180deg, var(--gold-light), var(--gold));   /* pale gold at top to gold at bottom */
+  color: var(--ink);           /* dark text */
+  box-shadow: 0 6px 20px rgba(212, 166, 74, .35);   /* soft gold glow underneath */
 }
-.btn-ghost {
-  border: 1.5px solid rgba(251,245,236,.5);
-  color: var(--cream);
+.btn-ghost {                   /* the outlined, see-through button */
+  border: 1.5px solid rgba(251,245,236,.5);   /* half-transparent cream outline */
+  color: var(--cream);         /* cream text */
 }
-.btn-ghost:hover { background: rgba(251,245,236,.08); }
-.cta-row { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }
+.btn-ghost:hover { background: rgba(251,245,236,.08); }   /* faint fill on hover */
+.cta-row { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; }   /* the row holding the two hero buttons: side by side, 1rem apart, wrapping onto two lines if there's no room, centred */
 
-.eyebrow {
-  font-size: .8rem;
-  font-weight: 700;
-  letter-spacing: .25em;
-  text-transform: uppercase;
-  color: var(--velvet);
-  margin: 0 0 1rem;
+.eyebrow {                     /* the small all-caps label above a heading (e.g. "WHAT WE DO") */
+  font-size: .8rem;            /* small */
+  font-weight: 700;            /* bold */
+  letter-spacing: .25em;       /* spaced letters */
+  text-transform: uppercase;   /* capitals */
+  color: var(--velvet);        /* brand red */
+  margin: 0 0 1rem;            /* gap below only */
 }
+
 
 /* =========================================================
-   Content sections
+   5. CONTENT SECTIONS (below the hero)
    ========================================================= */
-.section {
-  padding: clamp(4rem, 10vw, 8rem) clamp(1.25rem, 5vw, 4rem);
-  max-width: 1200px;
-  margin: 0 auto;
+.section {                     /* every content section */
+  padding: clamp(4rem, 10vw, 8rem) clamp(1.25rem, 5vw, 4rem);   /* top/bottom: 10% of window width (4–8rem); left/right: 5% (1.25–4rem) */
+  max-width: 1200px;           /* content never gets wider than 1200px... */
+  margin: 0 auto;              /* ...and is centred on wide screens */
 }
-.section h2 { font-size: clamp(2rem, 5vw, 3.4rem); margin-bottom: 2.5rem; max-width: 18ch; }
-.section.alt {
-  max-width: none;
-  background: #f3e9db;
+.section h2 { font-size: clamp(2rem, 5vw, 3.4rem); margin-bottom: 2.5rem; max-width: 18ch; }   /* section headings: scale with the window; max-width 18ch ≈ 18 characters per line, so long headings wrap nicely */
+.section.alt {                 /* a section with a coloured band behind it ("How it works") */
+  max-width: none;             /* the background band stretches the full window width */
+  background: #f3e9db;         /* slightly darker cream */
 }
-.section.alt > * { max-width: 1200px; margin-left: auto; margin-right: auto; }
+.section.alt > * { max-width: 1200px; margin-left: auto; margin-right: auto; }   /* ...but its direct children are still kept to 1200px and centred */
 
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 1.5rem;
+.cards {                       /* the grid holding the service cards */
+  display: grid;               /* grid layout */
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));   /* as many columns as fit, each at least 240px wide, sharing leftover space equally (3 across on desktop, 1 on phones) */
+  gap: 1.5rem;                 /* space between cards */
 }
-.card {
-  background: #fff;
-  border-radius: 14px;
-  padding: 2rem;
-  border-top: 5px solid var(--velvet);
-  box-shadow: 0 10px 30px rgba(26,18,20,.06);
+.card {                        /* a single service card */
+  background: #fff;            /* white */
+  border-radius: 14px;         /* rounded corners */
+  padding: 2rem;               /* space inside */
+  border-top: 5px solid var(--velvet);   /* red stripe along the top */
+  box-shadow: 0 10px 30px rgba(26,18,20,.06);   /* very soft shadow */
 }
-.card h3 { font-size: 1.5rem; margin-bottom: .75rem; }
-.card p { color: var(--muted); line-height: 1.6; margin: 0; }
+.card h3 { font-size: 1.5rem; margin-bottom: .75rem; }              /* card title */
+.card p { color: var(--muted); line-height: 1.6; margin: 0; }       /* card text: muted colour, comfortable line spacing */
 
-.steps {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 2rem;
+.steps {                       /* the numbered "How it works" list */
+  list-style: none;            /* hide the default "1. 2. 3." (we draw our own circles) */
+  padding: 0;                  /* remove the default list indent */
+  display: grid;               /* grid layout */
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));   /* as many columns as fit, each at least 220px */
+  gap: 2rem;                   /* space between steps */
 }
-.steps span {
-  display: inline-grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  background: var(--velvet);
-  color: var(--gold-light);
-  font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 1.3rem;
-  margin-bottom: 1rem;
+.steps span {                  /* the number circle on each step */
+  display: inline-grid;        /* a grid box that sits inline... */
+  place-items: center;         /* ...with the number centred in it */
+  width: 3rem;                 /* 48px... */
+  height: 3rem;                /* ...square... */
+  border-radius: 50%;          /* ...made round */
+  background: var(--velvet);   /* red */
+  color: var(--gold-light);    /* gold number */
+  font-family: var(--font-display);   /* heading font */
+  font-weight: 800;            /* extra bold */
+  font-size: 1.3rem;           /* number size */
+  margin-bottom: 1rem;         /* gap above the step title */
 }
-.steps h3 { font-size: 1.4rem; margin-bottom: .5rem; }
-.steps p { color: var(--muted); line-height: 1.6; margin: 0; }
+.steps h3 { font-size: 1.4rem; margin-bottom: .5rem; }              /* step title */
+.steps p { color: var(--muted); line-height: 1.6; margin: 0; }      /* step text */
 
-.book {
-  text-align: center;
-  max-width: none;
-  color: var(--cream);
+.book {                        /* the "Ready when you are" booking band */
+  text-align: center;          /* centre everything */
+  max-width: none;             /* background spans the full window width */
+  color: var(--cream);         /* light text */
   background:
-    radial-gradient(ellipse at 50% 0%, rgba(212,166,74,.2), transparent 60%),
-    var(--velvet-dark);
+    radial-gradient(ellipse at 50% 0%, rgba(212,166,74,.2), transparent 60%),   /* a gold glow from the top centre */
+    var(--velvet-dark);        /* dark red base */
 }
-.book h2 { margin: 0 auto 1rem; }
-.book p { color: rgba(251,245,236,.8); margin: 0 0 2rem; font-size: 1.1rem; }
+.book h2 { margin: 0 auto 1rem; }   /* centre the heading box (it has a max-width from .section h2) with a gap below */
+.book p { color: rgba(251,245,236,.8); margin: 0 0 2rem; font-size: 1.1rem; }   /* softer cream text, gap below, slightly larger */
 
+
+/* =========================================================
+   6. FOOTER
+   ========================================================= */
 .site-footer {
-  text-align: center;
-  padding: 2rem;
-  background: var(--ink);
-  color: rgba(251,245,236,.6);
-  font-size: .9rem;
+  text-align: center;          /* centred */
+  padding: 2rem;               /* space all around */
+  background: var(--ink);      /* near-black */
+  color: rgba(251,245,236,.6); /* cream at 60% opacity (quiet) */
+  font-size: .9rem;            /* slightly small */
 }
-.site-footer p { margin: 0; }
+.site-footer p { margin: 0; }  /* no default paragraph spacing */
