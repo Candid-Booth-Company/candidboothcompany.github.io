@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Candid Booth Company | Photo Booth Rentals</title>
+  <meta name="description" content="Candid Booth Company: photo booth rentals for weddings, parties and events.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=DM+Sans:wght@400;500;700&family=Yellowtail&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header class="site-nav" id="siteNav">
+    <a href="#top" class="brand">Candid Booth Co.</a>
+    <nav>
+      <a href="#services">Services</a>
+      <a href="#how">How it works</a>
+      <a href="#book" class="nav-cta">Book now</a>
+    </nav>
+  </header>
+
+  <!-- ============ PHOTO BOOTH HERO ============
+       Scroll timeline (driven by js/booth.js):
+       1. curtain slides open on its rail
+       2. camera pushes in through the doorway
+       3. you're inside the booth: camera, flash, photostrip prints -->
+  <section class="booth-hero" id="top" aria-label="Welcome">
+    <div class="stage" id="stage">
+
+      <!-- The room and the booth cabinet (zooms as a whole) -->
+      <div class="world" id="world" aria-hidden="true">
+        <div class="room-wall"></div>
+        <div class="room-floor"></div>
+
+        <div class="booth">
+          <div class="booth-sign"><span>Photos</span></div>
+          <div class="booth-body">
+            <div class="booth-side">
+              <div class="side-glass">
+                <div class="neon">
+                  <span class="neon-script">Candid</span>
+                  <span class="neon-small">Booth Co.</span>
+                </div>
+              </div>
+              <div class="side-wood">
+                <div class="print-slot"><span>Photos here</span></div>
+                <div class="coin-plate"><i></i><i></i></div>
+                <p class="poses-plate">4 poses</p>
+              </div>
+            </div>
+            <div class="booth-entry">
+              <div class="entry-header"></div>
+              <div class="doorway" id="doorway"></div>
+              <div class="entry-sill"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inside the booth: clipped to the doorway until we're in -->
+      <div class="interior" id="interior">
+        <div class="scene" id="scene">
+          <div class="wall wall-back"></div>
+          <div class="wall wall-left"></div>
+          <div class="wall wall-right"></div>
+          <div class="wall wall-ceiling"></div>
+          <div class="wall wall-floor"><div class="checker"></div></div>
+
+          <div class="cam-unit" aria-hidden="true">
+            <div class="flash-bar"></div>
+            <div class="cam-window">
+              <div class="lens"></div>
+              <span class="ready-light"></span>
+            </div>
+            <p class="cam-label">Look here &middot; Smile</p>
+          </div>
+
+          <div class="scene-copy">
+            <p class="eyebrow">Photo booth rentals</p>
+            <h1>Say cheese.<br><em>We'll catch the rest.</em></h1>
+            <p class="lede">Candid moments, instant prints, and a booth your guests won't walk past.</p>
+            <div class="cta-row">
+              <a href="#book" class="btn btn-primary">Check your date</a>
+              <a href="#services" class="btn btn-ghost">See packages</a>
+            </div>
+          </div>
+
+          <!-- Placeholder frames: swap for real sample photos from the client -->
+          <div class="strip-slot" aria-hidden="true">
+            <div class="photostrip">
+              <div class="frame f1"></div>
+              <div class="frame f2"></div>
+              <div class="frame f3"></div>
+              <div class="frame f4"></div>
+              <p>Candid Booth Co.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Curtain + rail, kept in step with the doorway -->
+      <div class="overlay" id="overlay" aria-hidden="true">
+        <div class="door-dress" id="doorDress">
+          <div class="rail"></div>
+          <div class="satin"></div>
+        </div>
+      </div>
+
+      <div class="flash" id="flash" aria-hidden="true"></div>
+      <p class="scroll-prompt" aria-hidden="true">Scroll to step inside <span class="arrow">↓</span></p>
+    </div>
+  </section>
+
+  <!-- ============ PAGE CONTENT (placeholder copy, to be replaced with client content) ============ -->
+  <main>
+    <section class="section" id="services">
+      <p class="eyebrow">What we do</p>
+      <h2>A booth for every kind of party</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>Classic Booth</h3>
+          <p>Enclosed booth with the curtain, props and instant prints. [Client copy here]</p>
+        </article>
+        <article class="card">
+          <h3>Open-Air Booth</h3>
+          <p>Backdrop setup that fits big groups and stays open to the room. [Client copy here]</p>
+        </article>
+        <article class="card">
+          <h3>Digital Sharing</h3>
+          <p>Photos, GIFs and boomerangs sent straight to guests' phones. [Client copy here]</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section alt" id="how">
+      <p class="eyebrow">How it works</p>
+      <h2>Three steps to a full guestbook</h2>
+      <ol class="steps">
+        <li><span>1</span><h3>Pick your date</h3><p>Tell us about your event and we'll confirm availability.</p></li>
+        <li><span>2</span><h3>Make it yours</h3><p>Choose a backdrop, props and a custom print layout.</p></li>
+        <li><span>3</span><h3>Strike a pose</h3><p>We set up, run the booth, and pack it all away.</p></li>
+      </ol>
+    </section>
+
+    <section class="section book" id="book">
+      <h2>Ready when you are</h2>
+      <p>Dates fill up fast. Reach out and we'll get back to you within a day.</p>
+      <a href="mailto:hello@example.com" class="btn btn-primary">Get a quote</a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>© <span id="year"></span> Candid Booth Company</p>
+  </footer>
+
+  <script src="js/booth.js"></script>
+</body>
+</html>
