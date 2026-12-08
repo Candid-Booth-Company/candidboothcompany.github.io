@@ -97,7 +97,7 @@ a { color: inherit; }
    ========================================================= */
 .booth-hero {
   position: relative;
-  height: 420vh;               /* scroll distance for the whole sequence */
+  height: 240vh;               /* scroll distance for the whole sequence (bigger = slower) */
   background: #2a0707;
   --open: 0;
   --zoom: 0;
