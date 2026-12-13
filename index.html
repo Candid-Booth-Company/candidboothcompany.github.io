@@ -41,12 +41,12 @@
 <body>
 
   <!-- NAVIGATION BAR
-       Fixed to the top of the screen. Hidden during the booth animation;
-       js/booth.js shows it (adds class "visible") once you're inside the booth.
+       Fixed to the top of the screen. Hidden while the curtain is closed;
+       js/booth.js shows it (adds class "visible") once the curtain has opened.
        id="siteNav" lets the JavaScript find it. -->
   <header class="site-nav" id="siteNav">
     <!-- Logo text. href="#top" jumps back to the element with id="top" (the hero) -->
-    <a href="#top" class="brand">Candid Booth Co.</a>
+    <a href="#top" class="brand"><img src="images/logo-white.png" alt="Candid Booth Company"></a>
     <nav>
       <!-- Each href="#something" scrolls to the element with that id further down the page -->
       <a href="#services">Services</a>
@@ -56,134 +56,85 @@
     </nav>
   </header>
 
-  <!-- ============ PHOTO BOOTH HERO ============
+  <!-- ============ PART 1: CURTAIN + SIDEWAYS PHOTO STRIP ============
        Scroll timeline (driven by js/booth.js):
-       1. curtain slides open on its rail
-       2. camera pushes in through the doorway
-       3. you're inside the booth: camera, flash, photostrip prints
+       1. a full-screen black satin curtain with the name on it
+       2. as you scroll, the curtain gathers up to the right, its folds bunching together...
+       3. ...revealing a sideways photo strip that slides left
 
-       aria-label gives screen readers a name for this section.
+       id="top" is where the "Candid Booth Co." logo link jumps back to.
        aria-hidden="true" (used below on purely decorative parts) tells
-       screen readers to skip them, since they're just pictures made of code. -->
-  <section class="booth-hero" id="top" aria-label="Welcome">
+       screen readers to skip them. -->
+  <section class="reel-hero" id="top" aria-label="Welcome">
 
-    <!-- The "stage": sticks to the screen while you scroll through the tall hero section.
-         Everything in the animation lives inside it. -->
-    <div class="stage" id="stage">
+    <!-- The "stage": sticks to the screen while you scroll through the tall section -->
+    <div class="stage">
 
-      <!-- LAYER 1: THE WORLD. The room and the booth cabinet (zooms as a whole) -->
-      <div class="world" id="world" aria-hidden="true">
-        <!-- Wood-panelled back wall of the room (with a chair rail drawn by CSS) -->
-        <div class="room-wall"></div>
-        <!-- Red carpet along the bottom -->
-        <div class="room-floor"></div>
+      <!-- BEHIND THE CURTAIN: the sideways photo strip.
+           booth.js slides .reel-track to the left as you scroll.
+           To use real photos, put an <img> inside each .photo, e.g.
+             <div class="photo"><img src="images/party-1.jpg" alt="Guests posing with props"></div>
+           and delete the placeholder classes (p1, p2...). -->
+      <div class="reel">
+        <div class="reel-track" id="reelTrack">
+          <!-- The same 4 photos, in the same order, as the strip that prints out below -->
+          <div class="photo p3"></div>
+          <div class="photo p6"></div>
+          <div class="photo p1"></div>
+          <div class="photo p8"></div>
+          <!-- Printed brand name at the end of the strip, like on a real booth print -->
+          <p class="reel-brand">Candid<br><span>Booth Co.</span></p>
+        </div>
+      </div>
 
-        <!-- The booth cabinet itself -->
-        <div class="booth">
-          <!-- The lit "PHOTOS" sign on top -->
-          <div class="booth-sign"><span>Photos</span></div>
+      <!-- THE CURTAIN. As you scroll, it gathers up to the right (see css/styles.css) -->
+      <div class="curtain" id="curtain">
+        <div class="rail"></div>     <!-- chrome curtain rail -->
+        <div class="satin"></div>    <!-- the black satin curtain (rings drawn by CSS) -->
+        <div class="curtain-name">
+          <!-- <h1> is the single most important heading on the page (matters for SEO) -->
+          <!-- The logo is the page's main heading; its alt text is what Google and screen readers read -->
+          <h1><img class="curtain-logo" src="images/logo-white.png" alt="Candid Booth Company"></h1>
+          <p>Photo booth rentals</p>
+        </div>
+        <!-- "Scroll" hint at the bottom; fades out as the curtain opens -->
+        <p class="scroll-prompt" aria-hidden="true">Scroll <span class="arrow">↓</span></p>
+      </div>
+    </div>
+  </section>
 
-          <!-- The cabinet body: split into a left side panel and the right-hand doorway -->
-          <div class="booth-body">
+  <!-- ============ PART 2: PHOTO STRIP DROPS OUT OF THE MACHINE ============
+       The machine itself isn't drawn: only its print slot at the top.
+       As you scroll, a vertical photo strip drops out of the slot on the left,
+       and the info on the right fades in. -->
+  <section class="print-drop" id="printDrop" aria-label="Our photo booth">
+    <div class="stage">
 
-            <!-- LEFT SIDE PANEL -->
-            <div class="booth-side">
-              <!-- Top: red glass panel with the neon sign -->
-              <div class="side-glass">
-                <div class="neon">
-                  <span class="neon-script">Candid</span>     <!-- big pink neon script -->
-                  <span class="neon-small">Booth Co.</span>   <!-- small amber neon text under it -->
-                </div>
-              </div>
-              <!-- Bottom: wood panel with the hardware -->
-              <div class="side-wood">
-                <div class="print-slot"><span>Photos here</span></div>  <!-- chrome print-delivery slot -->
-                <div class="coin-plate"><i></i><i></i></div>             <!-- chrome plate; each empty <i> is drawn as a coin slot -->
-                <p class="poses-plate">4 poses</p>                        <!-- cream "4 POSES" label -->
-              </div>
-            </div>
-
-            <!-- RIGHT SIDE: the entry -->
-            <div class="booth-entry">
-              <div class="entry-header"></div>               <!-- cream bar above the opening -->
-              <!-- The doorway. The JavaScript measures this box (via its id) to know
-                   where to show the inside of the booth and where to hang the curtain. -->
-              <div class="doorway" id="doorway"></div>
-              <div class="entry-sill"></div>                 <!-- cream strip at the bottom -->
-            </div>
+      <!-- LEFT: the slot and the strip -->
+      <div class="slot-side" aria-hidden="true">
+        <div class="slot"></div>                 <!-- the machine's print slot -->
+        <div class="slot-window">                <!-- hides the strip until it comes out of the slot -->
+          <div class="photostrip" id="photostrip">
+            <!-- Same 4 photos as the sideways strip above: if you swap in real photos, change both -->
+            <div class="photo p3"></div>
+            <div class="photo p6"></div>
+            <div class="photo p1"></div>
+            <div class="photo p8"></div>
+            <p>Candid Booth Co.</p>
           </div>
         </div>
       </div>
 
-      <!-- LAYER 2: INSIDE THE BOOTH. Clipped to the doorway until we're in.
-           This is a full-screen scene, but the JavaScript trims it down to the
-           doorway's rectangle, so at first you only see it "through" the doorway. -->
-      <div class="interior" id="interior">
-        <!-- .scene is what the JavaScript moves and scales as you zoom in -->
-        <div class="scene" id="scene">
-
-          <!-- The walls of the booth. Each is full-screen; CSS cuts each into a
-               trapezoid so together they look like the inside of a box. -->
-          <div class="wall wall-back"></div>       <!-- the red wall you face -->
-          <div class="wall wall-left"></div>       <!-- wood side wall, left -->
-          <div class="wall wall-right"></div>      <!-- wood side wall, right -->
-          <div class="wall wall-ceiling"></div>    <!-- ceiling with a light -->
-          <div class="wall wall-floor"><div class="checker"></div></div>  <!-- floor; .checker is the tilted checkerboard -->
-
-          <!-- The camera unit on the back wall (decorative, so hidden from screen readers) -->
-          <div class="cam-unit" aria-hidden="true">
-            <div class="flash-bar"></div>            <!-- white flash strip; glows brighter as you zoom in -->
-            <div class="cam-window">                 <!-- dark glass window -->
-              <div class="lens"></div>               <!-- the round camera lens -->
-              <span class="ready-light"></span>      <!-- blinking red "ready" light -->
-            </div>
-            <!-- &middot; is the HTML code for the · dot character -->
-            <p class="cam-label">Look here &middot; Smile</p>
-          </div>
-
-          <!-- The main headline and buttons, shown on the back wall under the camera.
-               This IS read by screen readers: it's the page's real heading. -->
-          <div class="scene-copy">
-            <p class="eyebrow">Photo booth rentals</p>
-            <!-- <h1> is the single most important heading on the page (matters for SEO).
-                 <br> is a line break; <em> marks the italic gold second line. -->
-            <h1>Say cheese.<br><em>We'll catch the rest.</em></h1>
-            <p class="lede">Candid moments, instant prints, and a booth your guests won't walk past.</p>
-            <div class="cta-row">
-              <a href="#book" class="btn btn-primary">Check your date</a>     <!-- gold filled button → booking section -->
-              <a href="#services" class="btn btn-ghost">See packages</a>      <!-- outline button → services section -->
-            </div>
-          </div>
-
-          <!-- The photostrip that prints out of a slot at the end of the animation.
-               Placeholder frames: swap for real sample photos from the client -->
-          <div class="strip-slot" aria-hidden="true">
-            <div class="photostrip">
-              <div class="frame f1"></div>   <!-- photo 1 -->
-              <div class="frame f2"></div>   <!-- photo 2 -->
-              <div class="frame f3"></div>   <!-- photo 3 -->
-              <div class="frame f4"></div>   <!-- photo 4 -->
-              <p>Candid Booth Co.</p>        <!-- printed brand name at the bottom of the strip -->
-            </div>
-          </div>
+      <!-- RIGHT: the info. Placeholder copy: replace with the real text -->
+      <div class="drop-info" id="dropInfo">
+        <p class="eyebrow">Photo booth rentals</p>
+        <h2>Say cheese.<br><em>We'll catch the rest.</em></h2>
+        <p class="lede">Candid moments, instant prints, and a booth your guests won't walk past. [Client copy here]</p>
+        <div class="cta-row">
+          <a href="#book" class="btn btn-primary">Check your date</a>     <!-- gold filled button → booking section -->
+          <a href="#services" class="btn btn-ghost">See packages</a>      <!-- outline button → services section -->
         </div>
       </div>
-
-      <!-- LAYER 3: Curtain + rail, kept in step with the doorway.
-           These sit in their own layer ABOVE the interior so the curtain covers it.
-           The JavaScript positions #doorDress exactly over the doorway. -->
-      <div class="overlay" id="overlay" aria-hidden="true">
-        <div class="door-dress" id="doorDress">
-          <div class="rail"></div>     <!-- chrome curtain rail -->
-          <div class="satin"></div>    <!-- the red satin curtain (rings drawn by CSS) -->
-        </div>
-      </div>
-
-      <!-- Full-screen white layer; the JavaScript makes it flash once you're inside -->
-      <div class="flash" id="flash" aria-hidden="true"></div>
-
-      <!-- "Scroll to step inside" hint at the bottom; fades out as the curtain opens -->
-      <p class="scroll-prompt" aria-hidden="true">Scroll to step inside <span class="arrow">↓</span></p>
     </div>
   </section>
 
