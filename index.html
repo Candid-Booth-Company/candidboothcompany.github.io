@@ -41,66 +41,62 @@
 <body>
 
   <!-- NAVIGATION BAR
-       Fixed to the top of the screen. Hidden while the curtain is closed;
-       js/booth.js shows it (adds class "visible") once the curtain has opened.
-       id="siteNav" lets the JavaScript find it. -->
+       A white bar fixed to the top of the screen, always visible.
+       Three parts: the name on the left, the logo in the centre, buttons on the right. -->
   <header class="site-nav" id="siteNav">
-    <!-- Logo text. href="#top" jumps back to the element with id="top" (the hero) -->
-    <a href="#top" class="brand"><img src="images/logo-white.png" alt="Candid Booth Company"></a>
-    <nav>
-      <!-- Each href="#something" scrolls to the element with that id further down the page -->
-      <a href="#services">Services</a>
-      <a href="#how">How it works</a>
-      <!-- class="nav-cta" gives this one the gold pill outline (and keeps it visible on phones) -->
-      <a href="#book" class="nav-cta">Book now</a>
+    <!-- LEFT: the business name in the Horizon font. Clicking it jumps back to the top -->
+    <a href="#top" class="nav-left nav-name">Candid Booth Co</a>
+
+    <!-- CENTRE: logo. href="#top" jumps back to the element with id="top" (the photo carousel) -->
+    <a href="#top" class="brand"><img src="images/logo-black.png" alt="Candid Booth Company"></a>
+
+    <!-- RIGHT: buttons -->
+    <nav class="nav-right" aria-label="Contact and booking">
+      <!-- TODO: CONTACT PAGE. There's no contact page yet, so this button goes nowhere
+           for now. Once contact.html exists, change href="#" to href="contact.html". -->
+      <a href="#" class="nav-btn">Contact</a>
+      <!-- class="nav-cta" makes this the filled red button (and both buttons stay visible on phones) -->
+      <a href="#book" class="nav-btn nav-cta">Book now</a>
     </nav>
   </header>
 
-  <!-- ============ PART 1: CURTAIN + SIDEWAYS PHOTO STRIP ============
-       Scroll timeline (driven by js/booth.js):
-       1. a full-screen black satin curtain with the name on it
-       2. as you scroll, the curtain gathers up to the right, its folds bunching together...
-       3. ...revealing a sideways photo strip that slides left
+  <!-- ============ PART 1: PHOTO CAROUSEL ============
+       A full-screen slideshow that rotates through photos on its own
+       (every 5 seconds, driven by js/booth.js). Visitors can also use the
+       arrows, the dots, or swipe on a phone.
 
-       id="top" is where the "Candid Booth Co." logo link jumps back to.
-       aria-hidden="true" (used below on purely decorative parts) tells
-       screen readers to skip them. -->
-  <section class="reel-hero" id="top" aria-label="Welcome">
+       id="top" is where the logo link in the nav bar jumps back to. -->
+  <section class="carousel" id="top" aria-roledescription="carousel" aria-label="Photos from our booth">
 
-    <!-- The "stage": sticks to the screen while you scroll through the tall section -->
-    <div class="stage">
+    <!-- <h1> is the single most important heading on the page (matters for SEO).
+         It's hidden on screen (the logo in the nav bar shows the name) but
+         Google and screen readers still read it. -->
+    <h1 class="visually-hidden">Candid Booth Company: photo booth rentals</h1>
 
-      <!-- BEHIND THE CURTAIN: the sideways photo strip.
-           booth.js slides .reel-track to the left as you scroll.
-           To use real photos, put an <img> inside each .photo, e.g.
-             <div class="photo"><img src="images/party-1.jpg" alt="Guests posing with props"></div>
-           and delete the placeholder classes (p1, p2...). -->
-      <div class="reel">
-        <div class="reel-track" id="reelTrack">
-          <!-- The same 4 photos, in the same order, as the strip that prints out below -->
-          <div class="photo p3"></div>
-          <div class="photo p6"></div>
-          <div class="photo p1"></div>
-          <div class="photo p8"></div>
-          <!-- Printed brand name at the end of the strip, like on a real booth print -->
-          <p class="reel-brand">Candid<br><span>Booth Co.</span></p>
-        </div>
-      </div>
+    <!-- The slides sit side by side in this row; booth.js slides the row
+         left and right to show one at a time.
 
-      <!-- THE CURTAIN. As you scroll, it gathers up to the right (see css/styles.css) -->
-      <div class="curtain" id="curtain">
-        <div class="rail"></div>     <!-- chrome curtain rail -->
-        <div class="satin"></div>    <!-- the black satin curtain (rings drawn by CSS) -->
-        <div class="curtain-name">
-          <!-- <h1> is the single most important heading on the page (matters for SEO) -->
-          <!-- The logo is the page's main heading; its alt text is what Google and screen readers read -->
-          <h1><img class="curtain-logo" src="images/logo-white.png" alt="Candid Booth Company"></h1>
-          <p>Photo booth rentals</p>
-        </div>
-        <!-- "Scroll" hint at the bottom; fades out as the curtain opens -->
-        <p class="scroll-prompt" aria-hidden="true">Scroll <span class="arrow">↓</span></p>
-      </div>
+         TODO: REPLACE WITH REAL PHOTOS.
+         Each slide below is a coloured placeholder. To use a real photo:
+           1. put the photo file in the images/ folder
+           2. put an <img> inside the slide, and delete the placeholder class (p3, p6...):
+                <div class="slide photo"><img src="images/party-1.jpg" alt="Guests posing with props"></div>
+              (alt = a short description of the photo, for Google and screen readers)
+         Add as many slides as you like by copying a line: the dots update
+         themselves. Wide (landscape) photos work best; they're cropped to fill the screen. -->
+    <div class="carousel-track" id="carouselTrack">
+      <div class="slide photo p3"></div>   <!-- TODO: replace with a real photo -->
+      <div class="slide photo p6"></div>   <!-- TODO: replace with a real photo -->
+      <div class="slide photo p1"></div>   <!-- TODO: replace with a real photo -->
+      <div class="slide photo p8"></div>   <!-- TODO: replace with a real photo -->
     </div>
+
+    <!-- Previous / next arrows. aria-label is what screen readers say for them -->
+    <button class="carousel-arrow prev" id="carouselPrev" aria-label="Previous photo">&#8249;</button>
+    <button class="carousel-arrow next" id="carouselNext" aria-label="Next photo">&#8250;</button>
+
+    <!-- One dot per slide; booth.js creates them -->
+    <div class="carousel-dots" id="carouselDots"></div>
   </section>
 
   <!-- ============ PART 2: PHOTO STRIP DROPS OUT OF THE MACHINE ============
@@ -115,7 +111,7 @@
         <div class="slot"></div>                 <!-- the machine's print slot -->
         <div class="slot-window">                <!-- hides the strip until it comes out of the slot -->
           <div class="photostrip" id="photostrip">
-            <!-- Same 4 photos as the sideways strip above: if you swap in real photos, change both -->
+            <!-- TODO: replace with real photos, the same way as the carousel above -->
             <div class="photo p3"></div>
             <div class="photo p6"></div>
             <div class="photo p1"></div>
