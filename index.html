@@ -61,42 +61,34 @@
   </header>
 
   <!-- ============ PART 1: PHOTO CAROUSEL ============
-       A full-screen slideshow that rotates through photos on its own
-       (every 5 seconds, driven by js/booth.js). Visitors can also use the
-       arrows, the dots, or swipe on a phone.
+       A row of tall photo-booth photos that glides sideways forever
+       (js/booth.js keeps it looping).
 
        id="top" is where the logo link in the nav bar jumps back to. -->
-  <section class="carousel" id="top" aria-roledescription="carousel" aria-label="Photos from our booth">
+  <section class="carousel" id="top" aria-label="Photos from our booth">
 
     <!-- <h1> is the single most important heading on the page (matters for SEO).
          It's hidden on screen (the logo in the nav bar shows the name) but
          Google and screen readers still read it. -->
     <h1 class="visually-hidden">Candid Booth Company: photo booth rentals</h1>
 
-    <!-- The slides sit side by side in this row; booth.js slides the row
-         left and right to show one at a time.
+    <!-- The row of photos. booth.js copies the row as many times as needed
+         so it can loop without a gap, then CSS slides it left forever.
 
          TODO: REPLACE WITH REAL PHOTOS.
-         Each slide below is a coloured placeholder. To use a real photo:
+         Each photo below is a coloured placeholder. To use a real photo:
            1. put the photo file in the images/ folder
-           2. put an <img> inside the slide, and delete the placeholder class (p3, p6...):
-                <div class="slide photo"><img src="images/party-1.jpg" alt="Guests posing with props"></div>
+           2. put an <img> inside the box, and delete the placeholder class (p3, p6...):
+                <div class="photo"><img src="images/party-1.jpg" alt="Guests laughing in the booth"></div>
               (alt = a short description of the photo, for Google and screen readers)
-         Add as many slides as you like by copying a line: the dots update
-         themselves. Wide (landscape) photos work best; they're cropped to fill the screen. -->
+         Add as many as you like by copying a line. Tall (portrait) photos work
+         best, like real photo booth shots; they're cropped to fit the box. -->
     <div class="carousel-track" id="carouselTrack">
-      <div class="slide photo p3"></div>   <!-- TODO: replace with a real photo -->
-      <div class="slide photo p6"></div>   <!-- TODO: replace with a real photo -->
-      <div class="slide photo p1"></div>   <!-- TODO: replace with a real photo -->
-      <div class="slide photo p8"></div>   <!-- TODO: replace with a real photo -->
+      <div class="photo p3"></div>   <!-- TODO: replace with a real photo -->
+      <div class="photo p6"></div>   <!-- TODO: replace with a real photo -->
+      <div class="photo p1"></div>   <!-- TODO: replace with a real photo -->
+      <div class="photo p8"></div>   <!-- TODO: replace with a real photo -->
     </div>
-
-    <!-- Previous / next arrows. aria-label is what screen readers say for them -->
-    <button class="carousel-arrow prev" id="carouselPrev" aria-label="Previous photo">&#8249;</button>
-    <button class="carousel-arrow next" id="carouselNext" aria-label="Next photo">&#8250;</button>
-
-    <!-- One dot per slide; booth.js creates them -->
-    <div class="carousel-dots" id="carouselDots"></div>
   </section>
 
   <!-- ============ PART 2: PHOTO STRIP DROPS OUT OF THE MACHINE ============

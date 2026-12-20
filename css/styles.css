@@ -151,9 +151,10 @@ a { color: inherit; }
 /* =========================================================
    3. HERO: PHOTO CAROUSEL AND PRINT DROP
    ---------------------------------------------------------
-   - .carousel is a full-screen slideshow. Its slides sit side
-     by side in .carousel-track; js/booth.js slides the track
-     left/right (translateX) to show one slide at a time.
+   - .carousel is a row of tall photos (.carousel-track) that
+     slides left forever. js/booth.js copies the photos enough
+     times to fill the screen and tells the CSS how far one set
+     of photos is (--loop) and how long it takes (--loop-time).
    - .print-drop is much taller than the screen, which gives
      you something to scroll through. The .stage inside it
      "sticks" to the screen while you scroll through that
@@ -165,72 +166,31 @@ a { color: inherit; }
 
 /* ---------- The photo carousel ---------- */
 .carousel {
-  position: relative;          /* so the arrows and dots can be placed on top of it */
   margin-top: var(--nav-h);    /* starts just below the white nav bar... */
   height: calc(100vh - var(--nav-h));    /* ...and fills the rest of the screen (fallback for older browsers) */
   height: calc(100svh - var(--nav-h));
-  overflow: hidden;            /* hide the slides that are off to the sides */
-  background: #0b0909;
-  touch-action: pan-y;         /* phones: vertical swipes scroll the page, sideways swipes change the photo */
+  padding: 12px 0;             /* thin light border above and below the photos */
+  overflow: hidden;            /* hide the photos that are off the sides of the screen */
+  background: #f3f1ed;         /* light grey-cream, shows as the thin gaps between photos */
 }
 .carousel-track {
-  display: flex;               /* slides in a row */
+  display: flex;               /* photos in a row */
+  gap: 12px;                   /* thin gap between photos */
   height: 100%;
-  transition: transform .8s cubic-bezier(.65, 0, .35, 1);   /* smooth slide between photos */
+  width: max-content;          /* as wide as all the photos together */
+  animation: carousel-slide var(--loop-time, 40s) linear infinite;   /* glide left at a steady speed, forever */
 }
-.slide {
+@keyframes carousel-slide {
+  /* Move left by exactly one set of photos. booth.js put a copy of the set
+     right after it, so at the end the copy is exactly where the first set
+     started, and the jump back to the start can't be seen. */
+  to { transform: translateX(calc(-1 * var(--loop, 0px))); }
+}
+.carousel-track .photo {
   flex: none;
-  width: 100%;                 /* each slide is exactly one screen wide */
   height: 100%;
-}
-
-.carousel-arrow {              /* the ‹ › buttons */
-  position: absolute;
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 2;
-  width: 3.25rem;
-  height: 3.25rem;
-  border: 1.5px solid rgba(251,245,236,.5);
-  border-radius: 50%;
-  background: rgba(0,0,0,.3);
-  color: var(--cream);
-  font-size: 2rem;
-  line-height: 1;
-  padding-bottom: .2rem;       /* the ‹ › characters sit a little low; nudge them to the centre */
-  cursor: pointer;
-  transition: background .2s ease;
-}
-.carousel-arrow:hover { background: rgba(0,0,0,.6); }
-.carousel-arrow.prev { left: clamp(.75rem, 3vw, 2rem); }
-.carousel-arrow.next { right: clamp(.75rem, 3vw, 2rem); }
-
-.carousel-dots {               /* row of dots at the bottom */
-  position: absolute;
-  bottom: 1.75rem;
-  left: 0;
-  right: 0;
-  z-index: 2;
-  display: flex;
-  justify-content: center;
-  gap: .6rem;
-}
-.carousel-dots button {        /* each dot */
-  width: .7rem;
-  height: .7rem;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(251,245,236,.4);
-  cursor: pointer;
-  transition: background .3s ease, transform .3s ease;
-}
-.carousel-dots button[aria-current="true"] {   /* the dot for the photo showing now */
-  background: var(--gold-light);
-  transform: scale(1.3);
-}
-@media (max-width: 640px) {
-  .carousel-arrow { display: none; }   /* phones: swipe instead of tiny arrows */
+  aspect-ratio: 4 / 5;         /* tall, like a photo booth shot */
+  filter: grayscale(1) contrast(1.1);   /* black and white. Delete this line to keep photos in colour */
 }
 
 .print-drop {
@@ -369,12 +329,13 @@ a { color: inherit; }
   .drop-info .cta-row { justify-content: center; }
 }
 
-/* Reduced motion: the carousel doesn't rotate on its own or animate
-   (arrows, dots and swipes still work), and the photostrip starts fully out.
+/* Reduced motion: the carousel doesn't move (it can be scrolled
+   sideways by hand instead), and the photostrip starts fully out.
    Applies when the visitor has turned on "reduce motion" in their device settings. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .carousel-track { transition: none; }
+  .carousel { overflow-x: auto; }
+  .carousel-track { animation: none; }
   .print-drop { height: auto; }
   .stage { position: relative; height: auto; min-height: 100svh; }
   .print-drop { --drop: 1; }

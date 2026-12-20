@@ -2,8 +2,8 @@
 // Hero: the photo carousel at the top, and the scroll animation below it
 //
 //   PART 1 (.carousel)
-//     A slideshow that moves to the next photo every few seconds,
-//     with arrows, dots and swiping.
+//     A row of photos that glides sideways forever. CSS does the moving;
+//     this script copies the photos so the loop has no gap.
 //
 //   PART 2 (.print-drop)
 //     1. photostrip drops out of the slot           (--drop)
@@ -22,10 +22,8 @@
   // ---------------------------------------------------------------
   // 1. Find the elements on the page we need to work with.
   // ---------------------------------------------------------------
-  const carousel = document.querySelector('.carousel');       // part 1 section
-  const track = document.getElementById('carouselTrack');      // the row of slides
-  const slides = Array.from(track.children);                   // each photo slide
-  const dotsBox = document.getElementById('carouselDots');     // where the dots go
+  const track = document.getElementById('carouselTrack');      // the row of photos
+  const photos = Array.from(track.children);                   // the original photos (before any copies)
   const drop = document.getElementById('printDrop');           // part 2 section
   const info = document.getElementById('dropInfo');            // the text next to the dropping strip
 
@@ -38,70 +36,40 @@
   // ---------------------------------------------------------------
   // 2. The photo carousel
   // ---------------------------------------------------------------
-  const DELAY = 5000;   // how long each photo stays up, in milliseconds (5000 = 5 seconds)
-  let current = 0;      // which slide is showing (0 = the first one)
-  let timer = null;     // the running auto-advance timer, if any
+  const SPEED = 50;   // how fast the photos glide, in pixels per second
 
-  // Make one dot per slide, and label each slide for screen readers
-  const dots = slides.map((slide, i) => {
-    slide.setAttribute('role', 'group');
-    slide.setAttribute('aria-roledescription', 'slide');
-    slide.setAttribute('aria-label', `${i + 1} of ${slides.length}`);
-    const dot = document.createElement('button');
-    dot.setAttribute('aria-label', `Show photo ${i + 1}`);
-    dot.addEventListener('click', () => { goTo(i); restart(); });
-    dotsBox.appendChild(dot);
-    return dot;
-  });
+  // fillCarousel(): make the loop seamless. The row slides left by exactly
+  // one set of photos, then jumps back to the start. For that jump to be
+  // invisible, copies of the set must follow it and cover the whole screen.
+  function fillCarousel() {
+    // Remove copies from last time (the window may have changed size)
+    track.querySelectorAll('[data-copy]').forEach((el) => el.remove());
 
-  // goTo(i): show slide number i. Going past the last slide wraps back to
-  // the first (and before the first wraps to the last), so it loops forever.
-  function goTo(i) {
-    current = (i + slides.length) % slides.length;
-    track.style.transform = `translateX(${-current * 100}%)`;   // slide the row so slide "current" fills the screen
-    dots.forEach((dot, n) => dot.setAttribute('aria-current', n === current ? 'true' : 'false'));
-    slides.forEach((slide, n) => slide.setAttribute('aria-hidden', n === current ? 'false' : 'true'));
-  }
+    // Width of one set: from the first photo's left edge to where the
+    // next photo after the last one would start (so the gap is included)
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    const last = photos[photos.length - 1];
+    const setWidth = last.offsetLeft + last.offsetWidth + gap - photos[0].offsetLeft;
 
-  // Auto-advance. It doesn't run when the visitor prefers reduced motion.
-  function start() {
-    if (timer || reducedMotion.matches) return;
-    timer = setInterval(() => goTo(current + 1), DELAY);
-  }
-  function stop() {
-    clearInterval(timer);
-    timer = null;
-  }
-  // After someone clicks or swipes, wait a full DELAY before moving on again
-  function restart() {
-    stop();
-    start();
-  }
-
-  document.getElementById('carouselPrev').addEventListener('click', () => { goTo(current - 1); restart(); });
-  document.getElementById('carouselNext').addEventListener('click', () => { goTo(current + 1); restart(); });
-
-  // Pause while the browser tab is hidden, so it doesn't race ahead in the background
-  document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
-  // If the visitor switches reduced motion on, stop rotating (and start again if they switch it off)
-  reducedMotion.addEventListener('change', restart);
-
-  // Swiping on phones: remember where the finger went down, and when it
-  // lifts, a sideways move of more than 50px changes the photo.
-  let swipeStartX = null;
-  carousel.addEventListener('pointerdown', (e) => { swipeStartX = e.clientX; });
-  carousel.addEventListener('pointerup', (e) => {
-    if (swipeStartX === null) return;
-    const moved = e.clientX - swipeStartX;
-    swipeStartX = null;
-    if (Math.abs(moved) > 50) {
-      goTo(current + (moved < 0 ? 1 : -1));   // swipe left = next photo, swipe right = previous
-      restart();
+    // Add copies of the set until there's at least one set + one screen of photos
+    while (track.scrollWidth < setWidth + window.innerWidth) {
+      photos.forEach((photo) => {
+        const copy = photo.cloneNode(true);
+        copy.setAttribute('data-copy', '');
+        copy.setAttribute('aria-hidden', 'true');   // screen readers only need the originals
+        copy.querySelectorAll('img').forEach((img) => (img.alt = ''));
+        track.appendChild(copy);
+      });
     }
-  });
 
-  goTo(0);    // show the first photo
-  start();    // and start rotating
+    // Tell the CSS how far one loop moves and how long it takes at SPEED
+    track.style.setProperty('--loop', setWidth + 'px');
+    track.style.setProperty('--loop-time', setWidth / SPEED + 's');
+  }
+
+  fillCarousel();
+  window.addEventListener('load', fillCarousel);     // again once real photos have loaded (their sizes are known then)
+  window.addEventListener('resize', fillCarousel);   // and whenever the window changes size
 
   // ---------------------------------------------------------------
   // 3. Small maths helpers (for part 2)
