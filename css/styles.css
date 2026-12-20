@@ -47,22 +47,28 @@
   --muted: #6d5f61;              /* grey-brown for secondary paragraph text */
 
   /* Fonts. Each list is "first choice, fallback, generic fallback".
-     The first choices are loaded from Google Fonts in index.html. */
-  --font-display: "Fraunces", Georgia, serif;       /* headings */
-  --font-body: "DM Sans", system-ui, sans-serif;    /* everything else */
-  --font-neon: "Yellowtail", cursive;               /* the neon script sign */
-  --font-horizon: "Horizon", var(--font-body);      /* the name in the nav bar (from fonts/Horizon.otf) */
+     The first choices are loaded from our fonts/ folder (see @font-face below). */
+  --font-body: "Work Sans", system-ui, sans-serif;  /* everything, except... */
+  --font-horizon: "Horizon", var(--font-body);      /* ...the name in the nav bar */
+  --font-display: var(--font-body);                 /* headings (Work Sans too) */
+  --font-neon: var(--font-body);                    /* "Candid Booth Co." printed on the photostrip (Work Sans too) */
 
   --nav-h: 72px;                 /* height of the white navigation bar */
 }
 
 /* Fonts from our own fonts/ folder.
    @font-face gives a font file a name; after that, font-family: "Horizon"
-   uses it anywhere. font-display: swap shows a fallback font straight away,
+   (or "Work Sans") uses it anywhere. font-display: swap shows a fallback font straight away,
    then swaps in this one once it has loaded. */
 @font-face {
   font-family: "Horizon";
   src: url("../fonts/Horizon.otf") format("opentype");   /* ../ = up one folder from css/ */
+  font-display: swap;
+}
+@font-face {
+  font-family: "Work Sans";
+  src: url("../fonts/WorkSans-VariableFont_wght.ttf") format("truetype");
+  font-weight: 100 900;        /* a "variable" font: one file holds every weight, thin (100) to black (900) */
   font-display: swap;
 }
 
