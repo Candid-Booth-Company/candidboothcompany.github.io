@@ -209,9 +209,7 @@ a { color: inherit; }
 .print-drop {
   height: 250vh;               /* 2.5 screens of scrolling for the strip to drop */
   --drop: 0;
-  background:
-    radial-gradient(ellipse at 25% 0%, rgba(212,166,74,.12), transparent 55%),   /* faint gold light from the slot */
-    #120d0e;
+  background: #000;            /* black, matching "Behind the booth" and "The art of the candid" */
   color: var(--cream);
 }
 .stage {                       /* used by the print-drop section */
@@ -307,20 +305,28 @@ a { color: inherit; }
 }
 
 .drop-info {
+  color: #fff;                 /* white text, matching the other black sections */
+  font-family: var(--font-story);   /* Open Sans, like the paragraphs in the sections below */
   opacity: var(--info, 0);                                 /* booth.js fades it in */
   transform: translateY(calc((1 - var(--info, 0)) * 30px));   /* and slides it up into place */
 }
-.drop-info .eyebrow { color: var(--gold); }
-.drop-info h2 {
-  font-size: clamp(2.2rem, 5.5vw, 4.4rem);
-  font-weight: 800;
-  margin-bottom: 1.25rem;
+.drop-info .eyebrow { color: #fff; }
+.drop-info h2 {               /* "Say cheese. We'll catch the rest." in the same tall, narrow
+                                  serif as the headings below ("Behind the booth" etc.) */
+  font-family: var(--font-layered);
+  font-weight: 500;
+  font-size: clamp(3rem, 7.5vw, 6.5rem);
+  line-height: .9;
+  letter-spacing: -.03em;
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+  transform: scaleX(.8);       /* squeezed narrower, the same way as the headings below */
+  transform-origin: left;
 }
-.drop-info h2 em { color: var(--gold-light); font-weight: 400; }
+.drop-info h2 em { font-style: normal; color: #6b6b6b; }   /* second line in grey, like the grey lines in the headings below */
 .lede {
   font-size: clamp(1rem, 1.6vw, 1.2rem);
   line-height: 1.6;
-  color: rgba(251,245,236,.8);
   max-width: 34ch;
   margin: 0 0 2rem;
 }
@@ -338,6 +344,7 @@ a { color: inherit; }
   .slot { margin-top: calc(var(--nav-h) + .75rem); width: 170px; }
   .slot-window { width: 140px; }
   .drop-info { text-align: center; }
+  .drop-info h2 { transform-origin: center; }
   .lede { margin-left: auto; margin-right: auto; }
   .drop-info .cta-row { justify-content: center; }
 }
@@ -368,11 +375,11 @@ a { color: inherit; }
   transition: transform .2s ease, box-shadow .2s ease, background .2s ease;   /* animate hover changes over 0.2s */
 }
 .btn:hover { transform: translateY(-2px); }   /* lifts up 2px when the mouse is over it */
-.btn-primary {                 /* the gold, filled button */
-  background: linear-gradient(180deg, var(--gold-light), var(--gold));   /* pale gold at top to gold at bottom */
-  color: var(--ink);           /* dark text */
-  box-shadow: 0 6px 20px rgba(212, 166, 74, .35);   /* soft gold glow underneath */
+.btn-primary {                 /* the main button: white with black text */
+  background: #fff;
+  color: #000;
 }
+.btn-primary:hover { background: #dcdcdc; }   /* light grey when the mouse is over it */
 .btn-ghost {                   /* the outlined, see-through button */
   border: 1.5px solid rgba(251,245,236,.5);   /* half-transparent cream outline */
   color: var(--cream);         /* cream text */

@@ -62,19 +62,30 @@
     <!-- The row of photos. booth.js copies the row as many times as needed
          so it can loop without a gap, then CSS slides it left forever.
 
-         TODO: REPLACE WITH REAL PHOTOS.
-         Each photo below is a coloured placeholder. To use a real photo:
-           1. put the photo file in the images/ folder
-           2. put an <img> inside the box, and delete the placeholder class (p3, p6...):
-                <div class="photo"><img src="images/party-1.jpg" alt="Guests laughing in the booth"></div>
-              (alt = a short description of the photo, for Google and screen readers)
-         Add as many as you like by copying a line. Tall (portrait) photos work
-         best, like real photo booth shots; they're cropped to fit the box. -->
+         TODO: REPLACE WITH REAL PHOTOS (steps just below).
+         Tall (portrait) photos work best, like real photo booth shots;
+         they're cropped to fit the box. -->
     <div class="carousel-track" id="carouselTrack">
-      <div class="photo p3"></div>   <!-- TODO: replace with a real photo -->
-      <div class="photo p6"></div>   <!-- TODO: replace with a real photo -->
-      <div class="photo p1"></div>   <!-- TODO: replace with a real photo -->
-      <div class="photo p8"></div>   <!-- TODO: replace with a real photo -->
+      <!-- PLACEHOLDERS: delete these 4 lines once your real photos are in -->
+      <div class="photo p3"></div>
+      <div class="photo p6"></div>
+      <div class="photo p1"></div>
+      <div class="photo p8"></div>
+
+      <!-- REAL PHOTOS: ready to go. To use them:
+             1. put your photos in the images/ folder
+             2. delete the 4 placeholder lines above
+             3. delete the START line and the END line around the block below,
+                so the lines between them become real code
+             4. change each file name to match your photo, and each alt to a short
+                description of it (for Google and screen readers)
+           Need more or fewer? Copy or delete a line. -->
+      <!-- START: real carousel photos
+      <div class="photo"><img src="images/carousel-1.jpg" alt="Guests laughing in the photo booth"></div>
+      <div class="photo"><img src="images/carousel-2.jpg" alt="Friends posing with props"></div>
+      <div class="photo"><img src="images/carousel-3.jpg" alt="A couple sharing a kiss in the booth"></div>
+      <div class="photo"><img src="images/carousel-4.jpg" alt="A group pulling silly faces"></div>
+      END: real carousel photos -->
     </div>
   </section>
 
@@ -90,11 +101,22 @@
         <div class="slot"></div>                 <!-- the machine's print slot -->
         <div class="slot-window">                <!-- hides the strip until it comes out of the slot -->
           <div class="photostrip" id="photostrip">
-            <!-- TODO: replace with real photos, the same way as the carousel above -->
+            <!-- PLACEHOLDERS: delete these 4 lines once your real photos are in -->
             <div class="photo p3"></div>
             <div class="photo p6"></div>
             <div class="photo p1"></div>
             <div class="photo p8"></div>
+
+            <!-- REAL PHOTOS: same steps as the carousel at the top of the page.
+                 Delete the 4 placeholder lines above, remove the START and END
+                 lines below, then change the file names and alts. Keep it to 4
+                 photos so it looks like a real photo booth strip. -->
+            <!-- START: real photostrip photos
+            <div class="photo"><img src="images/strip-1.jpg" alt="Photo booth shot 1"></div>
+            <div class="photo"><img src="images/strip-2.jpg" alt="Photo booth shot 2"></div>
+            <div class="photo"><img src="images/strip-3.jpg" alt="Photo booth shot 3"></div>
+            <div class="photo"><img src="images/strip-4.jpg" alt="Photo booth shot 4"></div>
+            END: real photostrip photos -->
             <!-- <p>Candid Booth Co.</p> DONT UNCOMMENT -->
           </div>
         </div>
@@ -104,10 +126,11 @@
       <div class="drop-info" id="dropInfo">
         <p class="eyebrow">Photo booth rentals</p>
         <h2>Say cheese.<br><em>We'll catch the rest.</em></h2>
-        <p class="lede">Candid moments, instant prints, and a booth your guests won't walk past. [Client copy here]</p>
+        <p class="lede">Candid moments, instant prints, and a booth your guests won't walk past. </p>
         <div class="cta-row">
-          <a href="#book" class="btn btn-primary">Check your date</a>     <!-- gold filled button → booking section -->
-          <a href="#about" class="btn btn-ghost">See packages</a>      <!-- outline button → "Behind the booth" section -->
+          <!-- TODO: CONTACT PAGE. Like the Contact link in the nav bar, this goes nowhere
+               for now. Once contact.html exists, change href="#" to href="contact.html". -->
+          <a href="#" class="btn btn-primary">Contact</a>     <!-- white filled button -->
         </div>
       </div>
     </div>
