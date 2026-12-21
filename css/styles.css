@@ -180,16 +180,15 @@ a { color: inherit; }
 
 /* ---------- The photo carousel ---------- */
 .carousel {
-  margin-top: var(--nav-h);    /* starts just below the white nav bar... */
-  height: calc(100vh - var(--nav-h));    /* ...and fills the rest of the screen (fallback for older browsers) */
-  height: calc(100svh - var(--nav-h));
-  padding: 12px 0;             /* thin light border above and below the photos */
+  margin-top: var(--nav-h);    /* starts just below the white nav bar */
+  height: calc((100vh - var(--nav-h)) * .8);    /* 80% of the screen under the nav bar (fallback for older browsers) */
+  height: calc((100svh - var(--nav-h)) * .8);
   overflow: hidden;            /* hide the photos that are off the sides of the screen */
-  background: #f3f1ed;         /* light grey-cream, shows as the thin gaps between photos */
+  background: #000;            /* black */
 }
 .carousel-track {
   display: flex;               /* photos in a row */
-  gap: 12px;                   /* thin gap between photos */
+  gap: 0;                      /* photos touch each other, no gaps */
   height: 100%;
   width: max-content;          /* as wide as all the photos together */
   animation: carousel-slide var(--loop-time, 40s) linear infinite;   /* glide left at a steady speed, forever */
