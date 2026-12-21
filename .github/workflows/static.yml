@@ -31,6 +31,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      # Cache busting: browsers keep copies of CSS, JS and images, so after an
+      # update they can show the old ones. This adds "?v=<commit id>" to those
+      # links in index.html (only in the published copy, not in the repo), so
+      # every publish has new links and browsers fetch the fresh files.
+      - name: Add version tags to CSS, JS and image links
+        run: |
+          V="${GITHUB_SHA::7}"
+          sed -i -E "s#((href|src)=\"(css|js|images)/[^\"?]+)\"#\1?v=${V}\"#g" index.html
+          grep -oE "(href|src)=\"(css|js|images)/[^\"]+\"" index.html
       - name: Setup Pages
         uses: actions/configure-pages@v5
       - name: Upload artifact
