@@ -33,21 +33,17 @@
 
   <!-- NAVIGATION BAR
        A white bar fixed to the top of the screen, always visible.
-       Three parts: the name on the left, the logo in the centre, buttons on the right. -->
+       The logo in the centre, the Contact link on the right. -->
   <header class="site-nav" id="siteNav">
-    <!-- LEFT: the business name in the Horizon font. Clicking it jumps back to the top -->
-    <a href="#top" class="nav-left nav-name">Candid Booth Co</a>
 
     <!-- CENTRE: logo. href="#top" jumps back to the element with id="top" (the photo carousel) -->
     <a href="#top" class="brand"><img src="images/logo-black.png" alt="Candid Booth Company"></a>
 
-    <!-- RIGHT: buttons -->
-    <nav class="nav-right" aria-label="Contact and booking">
-      <!-- TODO: CONTACT PAGE. There's no contact page yet, so this button goes nowhere
+    <!-- RIGHT: links -->
+    <nav class="nav-links" aria-label="Main">
+      <!-- TODO: CONTACT PAGE. There's no contact page yet, so this link goes nowhere
            for now. Once contact.html exists, change href="#" to href="contact.html". -->
-      <a href="#" class="nav-btn">Contact</a>
-      <!-- class="nav-cta" makes this the filled red button (and both buttons stay visible on phones) -->
-      <a href="#book" class="nav-btn nav-cta">Book now</a>
+      <a href="#">Contact</a>
     </nav>
   </header>
 
@@ -99,7 +95,7 @@
             <div class="photo p6"></div>
             <div class="photo p1"></div>
             <div class="photo p8"></div>
-            <p>Candid Booth Co.</p>
+            <!-- <p>Candid Booth Co.</p> DONT UNCOMMENT -->
           </div>
         </div>
       </div>
@@ -111,7 +107,7 @@
         <p class="lede">Candid moments, instant prints, and a booth your guests won't walk past. [Client copy here]</p>
         <div class="cta-row">
           <a href="#book" class="btn btn-primary">Check your date</a>     <!-- gold filled button → booking section -->
-          <a href="#services" class="btn btn-ghost">See packages</a>      <!-- outline button → services section -->
+          <a href="#about" class="btn btn-ghost">See packages</a>      <!-- outline button → "Behind the booth" section -->
         </div>
       </div>
     </div>
@@ -121,37 +117,33 @@
        <main> marks the main content of the page (helps screen readers jump straight to it) -->
   <main>
 
-    <!-- SERVICES. id="services" is the target of the "Services" and "See packages" links -->
-    <section class="section" id="services">
-      <p class="eyebrow">What we do</p>                    <!-- small red all-caps label -->
-      <h2>A booth for every kind of party</h2>              <!-- section heading -->
-      <div class="cards">                                   <!-- grid of cards: 3 across on desktop, stacked on phones -->
-        <article class="card">                              <!-- <article> = a self-contained item -->
-          <h3>Classic Booth</h3>
-          <p>Enclosed booth with the curtain, props and instant prints. [Client copy here]</p>
-        </article>
-        <article class="card">
-          <h3>Open-Air Booth</h3>
-          <p>Backdrop setup that fits big groups and stays open to the room. [Client copy here]</p>
-        </article>
-        <article class="card">
-          <h3>Digital Sharing</h3>
-          <p>Photos, GIFs and boomerangs sent straight to guests' phones. [Client copy here]</p>
-        </article>
+    <!-- BEHIND THE BOOTH: the story of the business, with a photo strip on the right.
+         id="about" is the target of the "See packages" button. -->
+    <section class="story story-split" id="about">
+      <div class="story-text">
+        <!-- Layered heading: the first line in white sits on top of the second
+             line in grey, overlapping it (see .layered in css/styles.css) -->
+        <h2 class="layered">
+          <span class="front">Behind</span>
+          <span class="back">The Booth</span>
+        </h2>
+        <p><strong>HI IM CORAL!</strong> I'm a photographer based in Southeast Louisiana, and I've always loved capturing memories. I've also always had a thing for enclosed photo booths. I can never walk past one without stopping to take pictures! I love the nostalgia of stepping inside, being silly, laughing, and leaving with a photo strip. I even keep all of mine in photo albums. I wanted to bring something I've always enjoyed to other people's weddings and events, so they could have those same fun moments and take home a little something to remember them by. And that's how Candid Booth Company started!</p>
       </div>
+
+      <!-- Photo strip on the right: one image with the 3 photos and the stickers.
+           On wide screens it runs the full height of the section, like the design -->
+      <img class="story-strip" src="images/behindTheBoothStrip.png" alt="Photo strip of Coral and her partner smiling on a boat, decorated with a star sticker and a camera sticker">
     </section>
 
-    <!-- HOW IT WORKS. class "alt" gives it a full-width tinted background band -->
-    <section class="section alt" id="how">
-      <p class="eyebrow">How it works</p>
-      <h2>Three steps to a full guestbook</h2>
-      <!-- <ol> is an ordered (numbered) list. CSS hides the default numbers;
-           each <span> is drawn as a red number circle instead -->
-      <ol class="steps">
-        <li><span>1</span><h3>Pick your date</h3><p>Tell us about your event and we'll confirm availability.</p></li>
-        <li><span>2</span><h3>Make it yours</h3><p>Choose a backdrop, props and a custom print layout.</p></li>
-        <li><span>3</span><h3>Strike a pose</h3><p>We set up, run the booth, and pack it all away.</p></li>
-      </ol>
+    <!-- THE ART OF THE CANDID: why the business is called "Candid" -->
+    <section class="story story-centred" id="candid">
+      <!-- Layered heading: "OF THE" in grey sits behind "THE ART" and "CANDID" in white -->
+      <h2 class="layered">
+        <span class="front">The Art</span>
+        <span class="back">Of The</span>
+        <span class="front">Candid</span>
+      </h2>
+      <p><strong>A CANDID IS MORE THAN A PICTURE.</strong> It's the laughter you didn't plan, the funny faces, the people you love, and the little moments happening all around you. Sometimes the pictures that mean the most aren't the ones that are perfectly posed. They're the ones that bring you right back to a moment and remind you who you were with, what you were doing, and how much fun you had. That's what makes a candid worth keeping. That's why we chose the name Candid Booth Company. We want to capture the moments that make an event memorable and give you something you can look back on long after the day is over.</p>
     </section>
 
     <!-- BOOKING. Target of "Book now" and "Check your date" -->
